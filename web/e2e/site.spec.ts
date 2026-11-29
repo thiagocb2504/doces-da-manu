@@ -70,6 +70,34 @@ test.describe("doces e festas", () => {
   });
 });
 
+test.describe("como encomendar, final e botão flutuante", () => {
+  test("explica que dá para receber em casa ou retirar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#como-encomendar")).toContainText("entrega");
+    await expect(page.locator("#como-encomendar")).toContainText("retirada");
+  });
+
+  test("o final leva ao Instagram da Manu", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.locator('#final a[href="https://www.instagram.com/doceesdamanu_/"]'),
+    ).toHaveCount(1);
+  });
+
+  test("o botão flutuante some na abertura, aparece no meio e some no final", async ({ page }) => {
+    await page.goto("/");
+    const flutuante = page.getByTestId("botao-flutuante");
+    await expect(flutuante).toBeHidden();
+
+    await page.locator("#doces").scrollIntoViewIfNeeded();
+    await expect(flutuante).toBeVisible();
+
+    await page.locator("#final").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(flutuante).toBeHidden();
+  });
+});
+
 test("quem faz mostra a foto da Manu", async ({ page }) => {
   await page.goto("/");
   await page.locator("#quem-faz").scrollIntoViewIfNeeded();

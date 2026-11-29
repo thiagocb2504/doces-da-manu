@@ -1,0 +1,83 @@
+"use client";
+
+import { motion } from "motion/react";
+import { Imagem } from "@/components/Imagem";
+import { PASSOS, TEXTOS } from "@/lib/conteudo";
+import { motionTokens } from "@/lib/movimento";
+
+const PASSO_ATRASO = 0.35; // cada passo acende depois do anterior, enquanto a linha se desenha
+
+export function ComoEncomendar() {
+  return (
+    <section id="como-encomendar" className="flex min-h-svh items-center py-24">
+      <div className="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <p className="rotulo">{TEXTOS.comoEncomendar.rotulo}</p>
+          <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.comoEncomendar.titulo}</h2>
+
+          <motion.ol
+            className="relative mt-10 space-y-9"
+            initial="apagado"
+            whileInView="aceso"
+            viewport={{ once: true, margin: "-15% 0px" }}
+          >
+            {/* A linha que liga os passos se desenha de cima para baixo */}
+            <svg
+              aria-hidden="true"
+              className="absolute top-6 bottom-6 left-6 w-1 -translate-x-1/2 overflow-visible"
+              preserveAspectRatio="none"
+              viewBox="0 0 2 100"
+            >
+              <motion.line
+                x1="1"
+                y1="0"
+                x2="1"
+                y2="100"
+                stroke="var(--color-mel)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                variants={{ apagado: { pathLength: 0 }, aceso: { pathLength: 1 } }}
+                transition={{ duration: PASSO_ATRASO * PASSOS.length, ease: motionTokens.easing.smooth }}
+              />
+            </svg>
+
+            {PASSOS.map((passo, i) => (
+              <li key={passo.titulo} className="relative flex gap-5">
+                <motion.span
+                  className="relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full font-display text-xl"
+                  variants={{
+                    apagado: { backgroundColor: "#edeceb", color: "#836147" },
+                    aceso: { backgroundColor: "#f9c527", color: "#563d2c" },
+                  }}
+                  transition={{ duration: motionTokens.duration.normal, delay: i * PASSO_ATRASO }}
+                >
+                  {i + 1}
+                </motion.span>
+                <motion.div
+                  data-revela
+                  variants={{ apagado: { opacity: 0.35 }, aceso: { opacity: 1 } }}
+                  transition={{ duration: motionTokens.duration.normal, delay: i * PASSO_ATRASO }}
+                >
+                  <h3 className="text-2xl">{passo.titulo}</h3>
+                  <p className="mt-1 text-lg text-caramelo">{passo.texto}</p>
+                </motion.div>
+              </li>
+            ))}
+          </motion.ol>
+
+          <p className="mt-10 font-medium text-chocolate">{TEXTOS.comoEncomendar.regiao}</p>
+        </div>
+
+        <div className="aspect-[4/5] max-h-[80svh] overflow-hidden rounded-[2rem] bg-superficie">
+          <Imagem
+            nome="foto-07"
+            alt="Potes e caixinhas de doces da Manu prontos no balcão"
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="size-full object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
