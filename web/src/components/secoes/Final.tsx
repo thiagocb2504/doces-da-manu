@@ -32,9 +32,9 @@ function usePulso() {
   return controles;
 }
 
-export function Final() {
+/** `ano` vem da página (componente de servidor): fica fixo no build, igual no HTML e no navegador. */
+export function Final({ ano }: { ano: number }) {
   const pulso = usePulso();
-  const ano = new Date().getFullYear();
 
   return (
     <section id="final" className="flex min-h-svh flex-col bg-chocolate text-creme">
@@ -46,18 +46,20 @@ export function Final() {
             <motion.div animate={pulso} className="origin-center">
               <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
             </motion.div>
-            {/* Par do botão principal: mesmo formato e altura, só contorno */}
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="botao-contorno min-h-12 gap-2.5 px-6 text-base"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="currentColor">
-                <path d={siInstagram.path} />
-              </svg>
-              <span>{TEXTOS.final.instagram}</span>
-            </a>
+            {/* Par do botão principal: mesmo formato, altura e pulso, só contorno */}
+            <motion.div animate={pulso} className="origin-center">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="botao-contorno min-h-12 gap-2.5 px-6 text-base"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="currentColor">
+                  <path d={siInstagram.path} />
+                </svg>
+                <span>{TEXTOS.final.instagram}</span>
+              </a>
+            </motion.div>
           </div>
         </div>
 

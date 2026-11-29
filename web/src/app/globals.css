@@ -163,15 +163,19 @@
     @apply inline-flex items-center rounded-full border border-creme/35 font-medium text-creme;
     transition:
       transform 180ms var(--ease-doce),
+      box-shadow 180ms var(--ease-doce),
       background-color 180ms,
       border-color 180ms;
   }
+  /* Mesmo efeito do botão do WhatsApp: sobe 2px com sombra e afunda ao clicar */
   .botao-contorno:hover {
     @apply border-creme/70 bg-creme/10;
     transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.55);
   }
   .botao-contorno:active {
     transform: translateY(0) scale(0.96);
+    box-shadow: none;
   }
   .botao-whats:active {
     transform: translateY(0) scale(0.96);

@@ -29,7 +29,7 @@ export function Abertura() {
       className="relative isolate flex min-h-svh items-end overflow-hidden lg:items-center"
     >
       {/* Foto: fundo inteiro no celular, metade direita no computador */}
-      <div className="absolute inset-0 -z-10 lg:inset-y-0 lg:right-0 lg:left-1/2">
+      <div className="absolute inset-0 -z-10 overflow-hidden lg:inset-y-0 lg:right-0 lg:left-1/2">
         <motion.div className="size-full" style={{ scale: escala }}>
           <Imagem
             nome="foto-06"

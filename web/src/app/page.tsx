@@ -15,7 +15,7 @@ export default function Home() {
         <FestasEventos />
         <NossosDoces />
         <ComoEncomendar />
-        <Final />
+        <Final ano={new Date().getFullYear()} />
       </main>
       <BotaoFlutuante />
     </>

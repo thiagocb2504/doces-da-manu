@@ -175,6 +175,55 @@ test.describe("acessibilidade", () => {
   });
 });
 
+test.describe("achados da revisão final", () => {
+  test("no ano seguinte ao build a página não é recriada no navegador", async ({ page }) => {
+    const erros: string[] = [];
+    page.on("pageerror", (e) => erros.push(e.message));
+    await page.clock.install({ time: new Date(new Date().getFullYear() + 1, 0, 2) });
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    expect(erros).toEqual([]);
+  });
+
+  for (const [largura, altura] of [
+    [375, 667],
+    [360, 640],
+  ]) {
+    test(`festas cabe inteira na tela baixa de ${largura}×${altura}`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura });
+      await page.goto("/");
+      await page.evaluate(() => {
+        const s = document.querySelector("#festas") as HTMLElement;
+        window.scrollTo(0, s.offsetTop + s.offsetHeight / 3);
+      });
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => ({
+        rotulo: document.querySelector("#festas .rotulo")!.getBoundingClientRect().top,
+        foto: document.querySelector("#festas picture img")!.getBoundingClientRect().bottom,
+        tela: window.innerHeight,
+      }));
+      expect(r.rotulo).toBeGreaterThanOrEqual(0);
+      expect(r.foto).toBeLessThanOrEqual(r.tela);
+    });
+  }
+
+  test("no computador a foto da abertura não invade a coluna do slogan ao rolar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, 750));
+    await page.waitForTimeout(400);
+    const invadiu = await page.evaluate(() => {
+      const meio = window.innerWidth / 2 - 30; // logo à esquerda da metade da foto
+      for (let y = 10; y < window.innerHeight; y += 20) {
+        const pilha = document.elementsFromPoint(meio, y);
+        if (pilha.some((el) => el.matches("#abertura picture img"))) return true;
+      }
+      return false;
+    });
+    expect(invadiu).toBe(false);
+  });
+});
+
 test("quem faz mostra a foto da Manu", async ({ page }) => {
   await page.goto("/");
   await page.locator("#quem-faz").scrollIntoViewIfNeeded();
