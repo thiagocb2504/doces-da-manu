@@ -98,6 +98,41 @@ test.describe("como encomendar, final e botão flutuante", () => {
   });
 });
 
+test.describe("SEO e compartilhamento", () => {
+  test("título e descrição falam de doces gourmet em Brasília", async ({ page }) => {
+    await page.goto("/");
+    const titulo = await page.title();
+    expect(titulo).toContain("Manu Doces Gourmet");
+    expect(titulo).toContain("Brasília");
+    const descricao = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(descricao).toBeTruthy();
+    expect(descricao!.length).toBeLessThanOrEqual(160);
+  });
+
+  test("a prévia de compartilhamento usa a og.jpg", async ({ page }) => {
+    await page.goto("/");
+    const imagem = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(imagem).toMatch(/\/og\.jpg$/);
+  });
+
+  test("tem dados estruturados de confeitaria que atende Brasília, sem endereço", async ({ page }) => {
+    await page.goto("/");
+    const bruto = await page.locator('script[type="application/ld+json"]').textContent();
+    const dados = JSON.parse(bruto!);
+    expect(dados["@type"]).toBe("Bakery");
+    expect(dados.name).toBe("Manu Doces Gourmet");
+    expect(dados.telephone).toBe("+55 61 99634-9831");
+    expect(dados.sameAs).toEqual(["https://www.instagram.com/doceesdamanu_/"]);
+    expect(dados.areaServed).toBe("Brasília, DF e região");
+    expect(dados.address).toBeUndefined();
+  });
+
+  test("sitemap e robots respondem", async ({ request }) => {
+    expect((await request.get("/sitemap.xml")).status()).toBe(200);
+    expect((await request.get("/robots.txt")).status()).toBe(200);
+  });
+});
+
 test("quem faz mostra a foto da Manu", async ({ page }) => {
   await page.goto("/");
   await page.locator("#quem-faz").scrollIntoViewIfNeeded();

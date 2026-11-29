@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Fraunces } from "next/font/google";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
 import { Provedores } from "@/components/Provedores";
+import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -15,10 +17,25 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Manu Doces Gourmet",
-  description: "Doces gourmet feitos à mão em Brasília. Encomende pelo WhatsApp.",
+  metadataBase: new URL(SITE_URL),
+  title: TITULO_SITE,
+  description: DESCRICAO_SITE,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "/",
+    siteName: "Manu Doces Gourmet",
+    title: TITULO_SITE,
+    description: DESCRICAO_SITE,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Barraca da Manu Doces Gourmet com a logo" }],
+  },
+  twitter: { card: "summary_large_image", title: TITULO_SITE, description: DESCRICAO_SITE, images: ["/og.jpg"] },
+  icons: { icon: "/img/logo-manu.png", apple: "/img/logo-manu.png" },
   other: { "page-type": "product", "site-kind": "other" },
 };
+
+export const viewport: Viewport = { themeColor: "#563d2c" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -28,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript>
           <style>{`[data-revela],[data-enter] *{opacity:1!important;transform:none!important}`}</style>
         </noscript>
+        <DadosEstruturados />
         <Provedores>{children}</Provedores>
       </body>
     </html>
