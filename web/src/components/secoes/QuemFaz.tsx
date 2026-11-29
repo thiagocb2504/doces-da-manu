@@ -14,7 +14,7 @@ export function QuemFaz() {
               nome="foto-15"
               alt={TEXTOS.quemFaz.altFoto}
               sizes="(min-width: 1024px) 40vw, 90vw"
-              className="size-full object-cover object-[50%_45%]"
+              className="foto-viva size-full object-cover object-[50%_45%]"
             />
           </div>
         </Revela>

@@ -140,6 +140,24 @@
   }
 }
 
+/* Foto da Manu "viva": aproximação e deslocamento bem lentos, sem parar */
+.foto-viva {
+  animation: foto-viva 16s ease-in-out infinite alternate;
+}
+@keyframes foto-viva {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.1) translate(-2%, -3%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-viva {
+    animation: none;
+  }
+}
+
 /* Abelhas voando no fundo do site (AbelhasVoando.tsx) */
 .abelhas {
   position: fixed;

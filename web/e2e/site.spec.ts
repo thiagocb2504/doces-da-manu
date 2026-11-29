@@ -279,6 +279,21 @@ test.describe("abelhas voando no fundo", () => {
   });
 });
 
+test.describe("foto viva da Manu", () => {
+  test("a foto da Manu se mexe devagar sozinha", async ({ page }) => {
+    await page.goto("/");
+    const foto = page.locator("#quem-faz img[alt*='Manu']");
+    expect(await foto.evaluate((e) => e.getAnimations().length)).toBeGreaterThan(0);
+  });
+
+  test("com movimento reduzido a foto da Manu fica parada", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const foto = page.locator("#quem-faz img[alt*='Manu']");
+    expect(await foto.evaluate((e) => e.getAnimations().length)).toBe(0);
+  });
+});
+
 test.describe("direção visual: títulos e vídeos", () => {
   test("nenhuma seção tem etiqueta em maiúsculas acima do título", async ({ page }) => {
     await page.goto("/");
