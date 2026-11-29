@@ -1,15 +1,18 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { type CSSProperties, useRef } from "react";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Imagem } from "@/components/Imagem";
 import { ALT_FOTOS_FESTAS, SLOGAN, TEXTOS } from "@/lib/conteudo";
-import { motionTokens, springs } from "@/lib/movimento";
 
 const PALAVRAS = SLOGAN.split(" ");
-const ATRASO_TEXTO = 0.45; // depois da logo
 
+/**
+ * A entrada da abertura é CSS puro (classes entrada-* do globals.css): começa no primeiro desenho
+ * da página, sem esperar o JavaScript, para o texto principal aparecer cedo no celular (LCP).
+ * A aproximação da foto com a rolagem continua no Motion.
+ */
 export function Abertura() {
   const secao = useRef<HTMLElement>(null);
   const reduzir = useReducedMotion();
@@ -31,7 +34,7 @@ export function Abertura() {
           <Imagem
             nome="foto-06"
             alt={ALT_FOTOS_FESTAS["foto-06"]}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 50vw, max(100vw, 75svh)"
             prioridade
             className="size-full object-cover"
           />
@@ -41,63 +44,45 @@ export function Abertura() {
 
       <div className="wrap grid pt-28 pb-12 lg:grid-cols-2 lg:py-24">
         <div className="max-w-xl text-creme lg:pr-12 lg:text-chocolate">
-          <motion.img
-            src="/img/logo-manu.png"
+          {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
+          <img
+            src="/img/logo-manu-320.webp"
             alt="Logo da Manu Doces Gourmet"
             width={160}
             height={166}
-            className="mb-8 w-24 drop-shadow-sm sm:w-32 lg:w-40"
-            initial={{ opacity: 0, rotate: -120, scale: 0.6 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            transition={springs.gentle}
+            className="entrada-logo mb-8 w-24 drop-shadow-sm sm:w-32 lg:w-40"
           />
 
           <h1 className="relative w-fit text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl">
             {PALAVRAS.map((palavra, i) => (
-              <motion.span
+              <span
                 key={palavra + i}
-                className="inline-block"
-                initial={{ opacity: 0, y: motionTokens.distance.lg }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: motionTokens.duration.slow,
-                  ease: motionTokens.easing.smooth,
-                  delay: ATRASO_TEXTO + i * motionTokens.stagger,
-                }}
+                className="entrada-palavra inline-block"
+                style={{ "--i": i } as CSSProperties}
               >
                 {palavra}
-                {i < PALAVRAS.length - 1 ? " " : ""}
-              </motion.span>
+                {i < PALAVRAS.length - 1 ? "\u00a0" : ""}
+              </span>
             ))}
             {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
-            <motion.img
-              src="/img/abelha.png"
+            {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
+            <img
+              src="/img/abelha-112.webp"
               alt=""
               aria-hidden="true"
               width={56}
               height={39}
-              className="absolute -top-6 right-0 w-11 sm:-top-8 sm:w-14 lg:-right-4"
-              initial={{ opacity: 0, x: -220, y: 90, rotate: -25 }}
-              animate={{ opacity: [0, 1, 1, 1], x: [-220, -120, -40, 0], y: [90, -10, 30, 0], rotate: [-25, 10, -8, 12] }}
-              transition={{ duration: 1.6, ease: "easeInOut", delay: ATRASO_TEXTO + 0.2 }}
+              className="entrada-abelha absolute -top-6 right-0 w-11 sm:-top-8 sm:w-14 lg:-right-4"
             />
           </h1>
 
-          <motion.div
-            initial={{ opacity: 0, y: motionTokens.distance.md }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: motionTokens.duration.slow,
-              ease: motionTokens.easing.smooth,
-              delay: ATRASO_TEXTO + 0.4,
-            }}
-          >
-            <p className="mt-6 max-w-md text-lg text-creme/90 lg:text-caramelo">{TEXTOS.abertura.chamada}</p>
+          <div className="entrada-texto">
+            <p className="mt-6 max-w-md text-lg text-creme lg:text-chocolate">{TEXTOS.abertura.chamada}</p>
             <BotaoWhatsApp variante="principal" className="mt-8">
               {TEXTOS.abertura.botao}
             </BotaoWhatsApp>
-            <p className="mt-5 text-sm font-medium text-creme/80 lg:text-caramelo">{TEXTOS.abertura.fato}</p>
-          </motion.div>
+            <p className="mt-5 text-sm font-medium text-creme lg:text-chocolate">{TEXTOS.abertura.fato}</p>
+          </div>
         </div>
       </div>
     </section>

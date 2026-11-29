@@ -39,7 +39,16 @@ def main() -> None:
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
     saida.save(DESTINO, optimize=True)
     print(f"logo recortada: {DESTINO} {saida.size}")
+    versao_leve(saida, Path("public/img/logo-manu-320.webp"), 320)
     recortar_abelha(logo)
+
+
+def versao_leve(imagem: Image.Image, destino: Path, lado: int) -> None:
+    """WebP pequena para a página (a PNG grande fica para ícone, JSON-LD e prévia)."""
+    leve = imagem.copy()
+    leve.thumbnail((lado, lado), Image.Resampling.LANCZOS)
+    leve.save(destino, "WEBP", quality=88, method=6)
+    print(f"versão leve: {destino} {leve.size}")
 
 
 ABELHA = Path("public/img/abelha.png")
@@ -68,6 +77,7 @@ def recortar_abelha(logo: Image.Image) -> None:
         abelha = abelha.crop(caixa)
     abelha.save(ABELHA, optimize=True)
     print(f"abelha recortada: {ABELHA} {abelha.size}")
+    versao_leve(abelha, Path("public/img/abelha-112.webp"), 112)
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ export const DOCES: Doce[] = [
   },
 ];
 
-export const FOTOS_FESTAS = ["foto-08", "foto-05", "foto-01", "foto-06", "foto-11", "foto-03"];
+export const FOTOS_FESTAS = ["foto-08", "foto-05", "foto-01", "foto-11", "foto-03"];
 
 export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-06": "Barraca da Manu ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",
@@ -89,7 +89,7 @@ export const TEXTOS = {
   },
   festas: {
     rotulo: "Festas juninas e eventos",
-    titulo: "Do arraial para a sua festa",
+    titulo: "Doces da barraca para a sua festa",
     barraca: "Nas festas juninas, a barraca da Manu é parada obrigatória: maçã do amor, espetinho de morango e docinhos para todo lado.",
     encomenda: "E dá para levar essa alegria para a sua festa também: ela faz doces por encomenda para aniversários, arraiais e eventos.",
     botao: "Encomendar para minha festa",

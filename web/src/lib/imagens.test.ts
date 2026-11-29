@@ -33,6 +33,11 @@ describe("imagens geradas", () => {
     for (const arquivo of ["public/img/logo-manu.png", "public/img/abelha.png", "public/og.jpg"]) {
       expect(statSync(arquivo).size, arquivo).toBeLessThanOrEqual(LIMITE_BYTES);
     }
+    // As versões que a abertura carrega precisam ser bem mais leves.
+    for (const arquivo of ["public/img/logo-manu-320.webp", "public/img/abelha-112.webp"]) {
+      expect(existsSync(arquivo), arquivo).toBe(true);
+      expect(statSync(arquivo).size, arquivo).toBeLessThanOrEqual(30 * 1024);
+    }
   });
 
   it("a logo tem fundo transparente fora da borda e miolo opaco", async () => {

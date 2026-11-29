@@ -60,7 +60,7 @@ export function ComoEncomendar() {
                   transition={{ duration: motionTokens.duration.normal, delay: i * PASSO_ATRASO }}
                 >
                   <h3 className="text-2xl">{passo.titulo}</h3>
-                  <p className="mt-1 text-lg text-caramelo">{passo.texto}</p>
+                  <p className="mt-1 text-lg">{passo.texto}</p>
                 </motion.div>
               </li>
             ))}

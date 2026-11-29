@@ -21,13 +21,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
   body {
     @apply bg-creme font-sans text-chocolate antialiased;
@@ -40,13 +34,109 @@
     @apply font-display text-balance;
     font-weight: 400;
     letter-spacing: -0.02em;
-    font-variation-settings: "SOFT" 30, "WONK" 0;
   }
   ::selection {
     @apply bg-mel text-chocolate;
   }
+  p {
+    text-wrap: pretty;
+  }
   :focus-visible {
     @apply outline-2 outline-offset-4 outline-chocolate;
+  }
+  /* Sobre fundo escuro (final, e a abertura no celular, sobre a foto) o foco chocolate sumiria */
+  #final :focus-visible {
+    @apply outline-mel;
+  }
+  @media (width < 64rem) {
+    #abertura :focus-visible {
+      @apply outline-mel;
+    }
+  }
+  /* Contorno sutil nas fotos (make-interfaces-feel-better: image outlines) */
+  picture img {
+    outline: 1px solid oklch(0 0 0 / 0.1);
+    outline-offset: -1px;
+  }
+}
+
+/* Entrada da abertura em CSS: roda no primeiro desenho, sem esperar o JavaScript (LCP no celular). */
+@keyframes entrada-logo {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.6);
+  }
+  70% {
+    transform: rotate(6deg) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes entrada-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes entrada-abelha {
+  0% {
+    opacity: 0;
+    transform: translate(-220px, 90px) rotate(-25deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-120px, -10px) rotate(10deg);
+  }
+  70% {
+    transform: translate(-40px, 30px) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(12deg);
+  }
+}
+@keyframes entrada-desliza {
+  from {
+    transform: translateY(16px);
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.entrada-logo {
+  animation: entrada-logo 0.9s var(--ease-doce) both;
+}
+.entrada-palavra {
+  animation: entrada-sobe 0.6s var(--ease-doce) both;
+  animation-delay: calc(0.15s + var(--i) * 0.08s);
+}
+.entrada-abelha {
+  animation: entrada-abelha 1.6s ease-in-out 0.45s both;
+}
+/* O parágrafo da abertura é o maior texto da primeira tela no celular (LCP): só desliza,
+   sem esconder, para contar como desenhado desde o primeiro quadro. */
+.entrada-texto {
+  animation: entrada-desliza 0.7s var(--ease-doce) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-logo,
+  .entrada-palavra,
+  .entrada-abelha {
+    animation: aparecer 0.2s ease-out both;
+  }
+  .entrada-texto {
+    animation: none;
+  }
+  .entrada-abelha {
+    transform: rotate(12deg);
   }
 }
 
@@ -69,7 +159,7 @@
     box-shadow: 0 10px 24px -10px rgb(19 138 67 / 0.55);
   }
   .botao-whats:active {
-    transform: translateY(0) scale(0.98);
+    transform: translateY(0) scale(0.96);
     box-shadow: none;
   }
 }

@@ -22,7 +22,7 @@ export function NossosDoces() {
         <div className="max-w-2xl">
           <p className="rotulo">{TEXTOS.doces.rotulo}</p>
           <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.doces.titulo}</h2>
-          <p className="mt-4 text-lg text-caramelo">{TEXTOS.doces.texto}</p>
+          <p className="mt-4 text-lg">{TEXTOS.doces.texto}</p>
         </div>
 
         <motion.ul

@@ -25,7 +25,7 @@ export function QuemFaz() {
           </Revela>
           {HISTORIA.paragrafos.map((paragrafo, i) => (
             <Revela key={paragrafo} atraso={(i + 1) * motionTokens.stagger * 1.5}>
-              <p className="mt-6 max-w-prose text-lg text-caramelo">{paragrafo}</p>
+              <p className="mt-6 max-w-prose text-lg">{paragrafo}</p>
             </Revela>
           ))}
         </div>

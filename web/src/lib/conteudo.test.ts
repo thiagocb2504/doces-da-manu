@@ -34,6 +34,6 @@ describe("conteúdo do site", () => {
   });
 
   it("usa as fotos da barraca na seção de festas", () => {
-    expect(FOTOS_FESTAS).toEqual(["foto-08", "foto-05", "foto-01", "foto-06", "foto-11", "foto-03"]);
+    expect(FOTOS_FESTAS).toEqual(["foto-08", "foto-05", "foto-01", "foto-11", "foto-03"]);
   });
 });

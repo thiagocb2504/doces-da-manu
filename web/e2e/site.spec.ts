@@ -133,6 +133,48 @@ test.describe("SEO e compartilhamento", () => {
   });
 });
 
+test.describe("acessibilidade", () => {
+  test("com movimento reduzido, todo título de seção aparece", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    for (const id of ["#quem-faz", "#festas", "#doces", "#como-encomendar", "#final"]) {
+      await page.locator(id).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+    }
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(500);
+    const opacidades = await page.$$eval("section h2", (titulos) =>
+      titulos.map((h) => {
+        let el: Element | null = h;
+        let o = 1;
+        while (el) {
+          o *= Number(getComputedStyle(el).opacity);
+          el = el.parentElement;
+        }
+        return o;
+      }),
+    );
+    expect(opacidades.length).toBe(5);
+    for (const o of opacidades) expect(o).toBe(1);
+  });
+
+  test("toda imagem tem texto alternativo", async ({ page }) => {
+    await page.goto("/");
+    expect(await page.locator("img:not([alt])").count()).toBe(0);
+  });
+
+  test("todo link do WhatsApp abre em outra aba", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#doces").scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("botao-flutuante")).toBeVisible();
+    const links = page.locator('a[href^="https://wa.me/"]');
+    expect(await links.count()).toBeGreaterThanOrEqual(4);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
+});
+
 test("quem faz mostra a foto da Manu", async ({ page }) => {
   await page.goto("/");
   await page.locator("#quem-faz").scrollIntoViewIfNeeded();

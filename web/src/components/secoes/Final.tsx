@@ -39,10 +39,10 @@ export function Final() {
     <section id="final" className="flex min-h-svh flex-col bg-chocolate text-creme">
       <div className="wrap grid flex-1 items-center gap-12 py-24 lg:grid-cols-2 lg:gap-20">
         <div>
-          <h2 className="text-5xl leading-tight sm:text-6xl lg:text-7xl">{TEXTOS.final.titulo}</h2>
-          <p className="mt-6 max-w-md text-lg text-caramelo-claro">{TEXTOS.final.texto}</p>
+          <h2 className="text-4xl leading-tight sm:text-5xl">{TEXTOS.final.titulo}</h2>
+          <p className="mt-6 max-w-md text-lg">{TEXTOS.final.texto}</p>
           <motion.div animate={pulso} className="mt-10 inline-block origin-left">
-            <BotaoWhatsApp variante="grande">{TEXTOS.final.botao}</BotaoWhatsApp>
+            <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
           </motion.div>
           <p className="mt-8">
             <a

@@ -9,3 +9,4 @@ web/playwright-report/
 .env*.local
 web/.shot.mjs
 web/.taste-skill/
+web/.foco.mjs

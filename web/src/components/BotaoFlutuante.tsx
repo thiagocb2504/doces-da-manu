@@ -1,13 +1,16 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { springs, motionTokens } from "@/lib/movimento";
 
+const ESCONDIDO = { opacity: 0, scale: motionTokens.scale.press, y: motionTokens.distance.md };
+
 /**
  * Fica no canto durante a rolagem, mas só quando a abertura e o final estão fora da tela:
  * os dois já têm o botão grande, e o flutuante não pode cobrir o do final.
+ * Escondido, fica inerte e invisível, para o Tab nunca parar num botão que não se vê.
  */
 export function BotaoFlutuante() {
   const [visivel, setVisivel] = useState(false);
@@ -29,19 +32,18 @@ export function BotaoFlutuante() {
   }, []);
 
   return (
-    <AnimatePresence>
-      {visivel && (
-        <motion.div
-          key="flutuante"
-          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6"
-          initial={{ opacity: 0, scale: motionTokens.scale.press, y: motionTokens.distance.md }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: motionTokens.scale.press, y: motionTokens.distance.md }}
-          transition={springs.snappy}
-        >
-          <BotaoWhatsApp variante="flutuante" />
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <motion.div
+      inert={!visivel}
+      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6"
+      initial={{ ...ESCONDIDO, visibility: "hidden" }}
+      animate={
+        visivel
+          ? { opacity: 1, scale: 1, y: 0, visibility: "visible" }
+          : { ...ESCONDIDO, transitionEnd: { visibility: "hidden" } }
+      }
+      transition={springs.snappy}
+    >
+      <BotaoWhatsApp variante="flutuante" />
+    </motion.div>
   );
 }

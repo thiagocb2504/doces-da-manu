@@ -15,7 +15,6 @@ export function Imagem({ nome, alt, sizes, prioridade = false, className }: Prop
     <picture>
       <source type="image/avif" srcSet={srcSet(nome, "avif")} sizes={sizes} />
       <source type="image/webp" srcSet={srcSet(nome, "webp")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- export estático: as versões já vêm otimizadas */}
       <img
         src={caminhoImagem(nome, 800, "webp")}
         alt={alt}

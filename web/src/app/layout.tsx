@@ -5,10 +5,11 @@ import { Provedores } from "@/components/Provedores";
 import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
 import "./globals.css";
 
+// Só o peso 400 dos títulos: a versão variável com os eixos SOFT/WONK/opsz pesava 121 KB no celular.
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
+  weight: "400",
 });
 
 const figtree = Figtree({

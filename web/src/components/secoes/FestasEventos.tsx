@@ -44,7 +44,7 @@ export function FestasEventos() {
             <p className="rotulo">{TEXTOS.festas.rotulo}</p>
             <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.festas.titulo}</h2>
           </div>
-          <div className="text-lg text-caramelo">
+          <div className="text-lg">
             <p>{TEXTOS.festas.barraca}</p>
             <p className="mt-4">{TEXTOS.festas.encomenda}</p>
             <BotaoWhatsApp variante="principal" mensagem={MENSAGENS.festa} className="mt-6">
