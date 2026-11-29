@@ -45,6 +45,16 @@ export const DOCES: Doce[] = [
 // variedade, e a faixa fica sempre mais larga que a tela para ter para onde andar.
 export const FOTOS_FESTAS = ["foto-08", "foto-12", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"];
 
+export const TITULOS_FESTAS: Record<string, string> = {
+  "foto-08": "Cardápio de festa junina",
+  "foto-12": "Morango com chocolate",
+  "foto-05": "Docinhos no coração",
+  "foto-01": "A barraca no arraial",
+  "foto-02": "Maçã do amor",
+  "foto-14": "Docinho de amendoim",
+  "foto-03": "Girassóis e doces",
+};
+
 export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-06": "Barraca da Manu ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",
   "foto-08": "Prateleira da barraca com o cardápio de festa junina e potes de doces",

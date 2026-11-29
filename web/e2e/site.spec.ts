@@ -279,6 +279,125 @@ test.describe("abelhas voando no fundo", () => {
   });
 });
 
+test.describe("carrossel de festas em esteira", () => {
+  const abrirFestas = async (page: import("@playwright/test").Page) => {
+    await page.goto("/");
+    // O carrossel é transparente: as abelhas do fundo apareceriam na captura e "mexeriam" a imagem.
+    await page.addStyleTag({ content: ".abelhas{display:none!important}" });
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    const canvas = page.locator("#festas .flex-carousel canvas");
+    await expect(canvas).toHaveCount(1, { timeout: 10000 });
+    await page.waitForTimeout(2800); // entrada do carrossel
+    return canvas;
+  };
+  const iguais = (a: Buffer, b: Buffer) => a.equals(b);
+
+  test("o carrossel aparece na seção de festas, com rótulos em português", async ({ page }) => {
+    await abrirFestas(page);
+    await expect(page.locator("#festas .flex-carousel")).toHaveAttribute("aria-label", "Fotos dos doces e da barraca");
+    await expect(page.locator("#festas .flex-carousel__live")).toContainText(" de 7");
+  });
+
+  test("anda sozinho, como uma esteira", async ({ page }) => {
+    const canvas = await abrirFestas(page);
+    await page.mouse.move(5, 5);
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(1200);
+    expect(iguais(a, await canvas.screenshot())).toBe(false);
+  });
+
+  test("continua andando com o mouse em cima", async ({ page }) => {
+    const canvas = await abrirFestas(page);
+    await canvas.hover();
+    await page.waitForTimeout(3000); // tempo de sobra para uma esteira que pausasse já ter parado
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(1200);
+    expect(iguais(a, await canvas.screenshot())).toBe(false);
+  });
+
+  test("continua andando depois de um clique fora das fotos", async ({ page }) => {
+    const canvas = await abrirFestas(page);
+    const caixa = (await canvas.boundingBox())!;
+    await page.mouse.click(caixa.x + 8, caixa.y + 8); // canto vazio: foca o carrossel sem abrir foto
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(3000); // a pausa curta depois de interagir
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(1200);
+    expect(iguais(a, await canvas.screenshot())).toBe(false);
+  });
+
+  test("com movimento reduzido fica parado", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const canvas = await abrirFestas(page);
+    await page.mouse.move(5, 5);
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(1200);
+    expect(iguais(a, await canvas.screenshot())).toBe(true);
+  });
+
+  test("não prende a rolagem da página", async ({ page }) => {
+    const canvas = await abrirFestas(page);
+    await canvas.hover();
+    const antes = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 500);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(antes + 100);
+  });
+});
+
+test.describe("slogan com gradiente nas cores da logo", () => {
+  const coresDoGradiente = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => {
+      const el = document.querySelector("#abertura h1 .gradient-text__content");
+      return el ? getComputedStyle(el).backgroundImage : "";
+    });
+
+  test("no computador o slogan usa chocolate, caramelo e mel escuro", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("#abertura h1")).toContainText("Doces que aquecem o coração");
+    await expect.poll(() => coresDoGradiente(page)).toContain("rgb(86, 61, 44)"); // chocolate
+    const img = await coresDoGradiente(page);
+    expect(img).toContain("rgb(139, 103, 76)"); // caramelo
+    expect(img).toContain("rgb(181, 131, 15)"); // mel escuro, legível no creme
+    expect(img).not.toContain("rgb(249, 197, 39)"); // mel puro some no creme
+  });
+
+  test("no celular, sobre o vídeo escuro, usa mel e creme", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect.poll(() => coresDoGradiente(page)).toContain("rgb(249, 197, 39)"); // mel
+    const img = await coresDoGradiente(page);
+    expect(img).toContain("rgb(246, 246, 246)"); // creme
+    expect(img).not.toContain("rgb(86, 61, 44)"); // chocolate some no escuro
+  });
+
+  test("todo título de seção usa o gradiente com as cores certas para o fundo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    for (const id of ["#quem-faz", "#festas", "#doces", "#como-encomendar", "#final"]) {
+      await page.locator(id).scrollIntoViewIfNeeded();
+      const img = await page
+        .locator(`${id} h2 .gradient-text__content`)
+        .evaluate((el) => getComputedStyle(el).backgroundImage);
+      if (id === "#final") {
+        expect(img, id).toContain("rgb(249, 197, 39)"); // mel, no fundo chocolate
+        expect(img, id).not.toContain("rgb(86, 61, 44)");
+      } else {
+        expect(img, id).toContain("rgb(86, 61, 44)"); // chocolate, nos fundos claros
+        expect(img, id).not.toContain("rgb(249, 197, 39)");
+      }
+    }
+  });
+
+  test("o gradiente se move sozinho", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const a = await coresDoGradiente(page);
+    await page.waitForTimeout(700);
+    expect(await coresDoGradiente(page)).not.toBe(a);
+  });
+});
+
 test.describe("foto viva da Manu", () => {
   test("a foto da Manu se mexe devagar sozinha", async ({ page }) => {
     await page.goto("/");
@@ -355,48 +474,6 @@ test.describe("achados da revisão final", () => {
     await page.waitForTimeout(1500);
     expect(erros).toEqual([]);
   });
-
-  for (const [largura, altura] of [
-    [375, 667],
-    [360, 640],
-  ]) {
-    test(`festas cabe inteira na tela baixa de ${largura}×${altura}`, async ({ page }) => {
-      await page.setViewportSize({ width: largura, height: altura });
-      await page.goto("/");
-      await page.evaluate(() => {
-        const s = document.querySelector("#festas") as HTMLElement;
-        window.scrollTo(0, s.offsetTop + s.offsetHeight / 3);
-      });
-      await page.waitForTimeout(400);
-      const r = await page.evaluate(() => ({
-        titulo: document.querySelector("#festas h2")!.getBoundingClientRect().top,
-        foto: document.querySelector("#festas picture img")!.getBoundingClientRect().bottom,
-        tela: window.innerHeight,
-      }));
-      expect(r.titulo).toBeGreaterThanOrEqual(0);
-      expect(r.foto).toBeLessThanOrEqual(r.tela);
-    });
-  }
-
-  for (const [largura, altura] of [
-    [1513, 722], // notebook comum (a janela do usuário)
-    [1920, 1080],
-    [1366, 650],
-  ]) {
-    test(`festas no computador ${largura}×${altura}: fotos grandes e faixa que anda`, async ({ page }) => {
-      await page.setViewportSize({ width: largura, height: altura });
-      await page.goto("/");
-      const s = await page.evaluate(() => {
-        const secao = document.querySelector("#festas") as HTMLElement;
-        const faixa = secao.querySelector(".mt-10, [class*='w-max']") as HTMLElement;
-        const foto = secao.querySelector("picture img")!.getBoundingClientRect();
-        return { faixa: faixa.scrollWidth, tela: window.innerWidth, foto: foto.height, alturaTela: window.innerHeight };
-      });
-      // A faixa precisa ser mais larga que a tela para ter para onde andar.
-      expect(s.faixa).toBeGreaterThan(s.tela * 1.2);
-      expect(s.foto).toBeGreaterThanOrEqual(s.alturaTela * 0.33);
-    });
-  }
 
   test("no computador a foto da abertura não invade a coluna do slogan ao rolar", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
