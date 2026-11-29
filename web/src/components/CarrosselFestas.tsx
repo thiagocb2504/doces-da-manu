@@ -59,6 +59,7 @@ export function CarrosselFestas() {
           dispersion={0}
           bend={0.26}
           conveyor={VELOCIDADE_ESTEIRA}
+          onUnsupported={() => setSemWebgl(true)}
           captureWheel={false}
           captions
           // o CSS do componente usa overscroll-behavior: contain, que segura a rolagem da página

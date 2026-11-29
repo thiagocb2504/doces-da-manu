@@ -32,6 +32,8 @@ export type FlexCarouselProps = {
   captureWheel?: boolean;
   /** Nome do carrossel para leitores de tela. */
   ariaLabel?: string;
+  /** Chamado quando não há WebGL2 ou a placa de vídeo recusa o shader (mostrar um plano B). */
+  onUnsupported?: () => void;
   onChange?: (index: number, item: FlexCarouselItem) => void;
   onSelect?: (index: number, item: FlexCarouselItem) => void;
   className?: string;

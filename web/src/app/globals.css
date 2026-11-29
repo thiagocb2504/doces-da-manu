@@ -158,6 +158,21 @@
   }
 }
 
+/* Carrossel das festas: foco pelo teclado bem visível e legenda sobre fundo sólido */
+#festas .flex-carousel:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--color-chocolate);
+}
+#festas .flex-carousel__title,
+#festas .flex-carousel__count {
+  background: var(--color-creme);
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+}
+#festas .flex-carousel__count:not([data-hidden]) {
+  opacity: 1;
+  color: var(--color-caramelo);
+}
+
 /* Abelhas voando no fundo do site (AbelhasVoando.tsx) */
 .abelhas {
   position: fixed;

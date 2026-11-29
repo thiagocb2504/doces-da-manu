@@ -256,6 +256,7 @@ const FlexCarousel = ({
   captions = true,
   captureWheel = true,
   ariaLabel = 'Carrossel de imagens', // (Manu)
+  onUnsupported, // (Manu) chamado se não houver WebGL2 ou a placa de vídeo recusar o shader
   onChange,
   onSelect,
   className = '',
@@ -265,7 +266,7 @@ const FlexCarousel = ({
   const settingsRef = useRef(null);
   const itemsRef = useRef(items);
   const engineRef = useRef(null);
-  const callbacksRef = useRef({ onChange, onSelect });
+  const callbacksRef = useRef({ onChange, onSelect, onUnsupported });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
@@ -278,7 +279,7 @@ const FlexCarousel = ({
 
   useEffect(() => {
     itemsRef.current = list;
-    callbacksRef.current = { onChange, onSelect };
+    callbacksRef.current = { onChange, onSelect, onUnsupported };
     settingsRef.current = {
       intro,
       cardHeight,
@@ -323,6 +324,7 @@ const FlexCarousel = ({
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
+      callbacksRef.current.onUnsupported?.(); // (Manu)
       return undefined;
     }
     gl.clearColor(0, 0, 0, 0);
@@ -391,6 +393,15 @@ const FlexCarousel = ({
         depthWrite: false
       })
     });
+
+    // (Manu) Uma GPU estrita pode recusar o shader: sem programa ligado, a cena ficaria em branco.
+    const ligado = program => gl.getProgramParameter(program.program, gl.LINK_STATUS);
+    if (!ligado(cardProgram) || !ligado(lensMesh.program)) {
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      callbacksRef.current.onUnsupported?.();
+      return undefined;
+    }
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic') ? 8 : 0;

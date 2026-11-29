@@ -335,6 +335,39 @@ test.describe("carrossel de festas em esteira", () => {
     expect(iguais(a, await canvas.screenshot())).toBe(true);
   });
 
+  test("se a placa de vídeo recusar o shader, mostra a faixa simples de fotos", async ({ page }) => {
+    await page.addInitScript(() => {
+      // simula uma GPU que recusa o shader: nenhum programa WebGL2 fica ligado
+      const original = WebGL2RenderingContext.prototype.getProgramParameter;
+      WebGL2RenderingContext.prototype.getProgramParameter = function (programa, nome) {
+        if (nome === this.LINK_STATUS) return false;
+        return original.call(this, programa, nome);
+      };
+    });
+    await page.goto("/");
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    await expect(page.locator("#festas picture img")).toHaveCount(7, { timeout: 10000 });
+    await expect(page.locator("#festas .flex-carousel")).toHaveCount(0);
+  });
+
+  test("o foco pelo teclado no carrossel aparece bem", async ({ page }) => {
+    await abrirFestas(page);
+    await page.locator("#festas .flex-carousel").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const sombra = await page.locator("#festas .flex-carousel").evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(sombra).toContain("rgb(86, 61, 44)");
+  });
+
+  test("a legenda do carrossel fica sobre um fundo sólido", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await abrirFestas(page);
+    const fundo = await page
+      .locator("#festas .flex-carousel__title")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(fundo).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
   test("não prende a rolagem da página", async ({ page }) => {
     const canvas = await abrirFestas(page);
     await canvas.hover();
