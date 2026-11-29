@@ -175,6 +175,39 @@ test.describe("acessibilidade", () => {
   });
 });
 
+test.describe("abelhas voando no fundo", () => {
+  test("várias abelhas voam atrás do conteúdo, sem bloquear cliques", async ({ page }) => {
+    await page.goto("/");
+    const camada = page.locator("[data-abelhas]");
+    await expect(camada).toHaveAttribute("aria-hidden", "true");
+    expect(await camada.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    expect(await camada.evaluate((el) => Number(getComputedStyle(el).zIndex))).toBeLessThan(0);
+    const visiveis = await page.locator("[data-abelhas] img").evaluateAll(
+      (imgs) => imgs.filter((i) => getComputedStyle(i).display !== "none").length,
+    );
+    expect(visiveis).toBeGreaterThanOrEqual(5);
+    const animadas = await page
+      .locator("[data-abelhas] .abelha-voo")
+      .evaluateAll((els) => els.filter((e) => getComputedStyle(e).animationName.startsWith("voo")).length);
+    expect(animadas).toBeGreaterThanOrEqual(5);
+  });
+
+  test("no celular voam menos abelhas", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const visiveis = await page.locator("[data-abelhas] img").evaluateAll(
+      (imgs) => imgs.filter((i) => i.getBoundingClientRect().width > 0).length,
+    );
+    expect(visiveis).toBe(3);
+  });
+
+  test("com movimento reduzido as abelhas não aparecem", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("[data-abelhas]")).toBeHidden();
+  });
+});
+
 test.describe("achados da revisão final", () => {
   test("no ano seguinte ao build a página não é recriada no navegador", async ({ page }) => {
     const erros: string[] = [];

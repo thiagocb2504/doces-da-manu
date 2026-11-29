@@ -1,3 +1,4 @@
+import { AbelhasVoando } from "@/components/AbelhasVoando";
 import { BotaoFlutuante } from "@/components/BotaoFlutuante";
 import { Abertura } from "@/components/secoes/Abertura";
 import { ComoEncomendar } from "@/components/secoes/ComoEncomendar";
@@ -18,6 +19,7 @@ export default function Home() {
         <Final ano={new Date().getFullYear()} />
       </main>
       <BotaoFlutuante />
+      <AbelhasVoando />
     </>
   );
 }
