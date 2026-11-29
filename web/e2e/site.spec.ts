@@ -311,6 +311,26 @@ test.describe("achados da revisão final", () => {
     });
   }
 
+  for (const [largura, altura] of [
+    [1513, 722], // notebook comum (a janela do usuário)
+    [1920, 1080],
+    [1366, 650],
+  ]) {
+    test(`festas no computador ${largura}×${altura}: fotos grandes e faixa que anda`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura });
+      await page.goto("/");
+      const s = await page.evaluate(() => {
+        const secao = document.querySelector("#festas") as HTMLElement;
+        const faixa = secao.querySelector(".mt-10, [class*='w-max']") as HTMLElement;
+        const foto = secao.querySelector("picture img")!.getBoundingClientRect();
+        return { faixa: faixa.scrollWidth, tela: window.innerWidth, foto: foto.height, alturaTela: window.innerHeight };
+      });
+      // A faixa precisa ser mais larga que a tela para ter para onde andar.
+      expect(s.faixa).toBeGreaterThan(s.tela * 1.2);
+      expect(s.foto).toBeGreaterThanOrEqual(s.alturaTela * 0.33);
+    });
+  }
+
   test("no computador a foto da abertura não invade a coluna do slogan ao rolar", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");

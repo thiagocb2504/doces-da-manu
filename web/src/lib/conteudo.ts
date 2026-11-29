@@ -41,7 +41,9 @@ export const DOCES: Doce[] = [
   },
 ];
 
-export const FOTOS_FESTAS = ["foto-08", "foto-05", "foto-01", "foto-11", "foto-03"];
+// Barraca intercalada com os doces típicos de festa (morango, maçã do amor, amendoim):
+// variedade, e a faixa fica sempre mais larga que a tela para ter para onde andar.
+export const FOTOS_FESTAS = ["foto-08", "foto-12", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"];
 
 export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-06": "Barraca da Manu ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",
@@ -50,6 +52,9 @@ export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-03": "Estante de madeira com girassóis, doces embalados e o cardápio da Manu",
   "foto-05": "Docinhos de chocolate numa cestinha em formato de coração",
   "foto-11": "Barraca da Manu com espetinhos de morango e maçãs do amor na frente",
+  "foto-12": "Espetinhos de morango cobertos de chocolate",
+  "foto-02": "Maçãs do amor e potes de doces com a etiqueta da Manu na barraca",
+  "foto-14": "Docinhos de amendoim em forminhas brancas",
 };
 
 export const PASSOS: { titulo: string; texto: string }[] = [
