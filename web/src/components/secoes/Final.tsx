@@ -63,7 +63,7 @@ export function Final({ ano }: { ano: number }) {
       <div className="wrap grid flex-1 items-center gap-12 py-28 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-7">
           <h2 className="titulo-secao text-[3rem] sm:text-6xl lg:text-[5.5rem]">
-            <Titulo texto={TEXTOS.final.titulo} />
+            <Titulo texto={TEXTOS.final.titulo} fundo="escuro" />
           </h2>
           <p className="mt-8 max-w-md text-lg">{TEXTOS.final.texto}</p>
           <div className="mt-10 flex flex-wrap items-center gap-3">

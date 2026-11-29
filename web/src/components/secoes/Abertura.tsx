@@ -1,14 +1,29 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { type CSSProperties, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
+import GradientText from "@/components/GradientText";
 import { Imagem } from "@/components/Imagem";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { ALT_FOTOS_FESTAS, SLOGAN, TEXTOS } from "@/lib/conteudo";
+import { GRADIENTE_CLARO, GRADIENTE_ESCURO, GRADIENTE_MOVIMENTO } from "@/lib/gradientes";
 
 const PALAVRAS = SLOGAN.split(" ");
+
+/** true no computador (≥ 1024 px). Começa true para bater com o HTML exportado. */
+function useTelaGrande() {
+  const [grande, setGrande] = useState(true);
+  useEffect(() => {
+    const consulta = window.matchMedia("(min-width: 64rem)");
+    const atualizar = () => setGrande(consulta.matches);
+    atualizar();
+    consulta.addEventListener("change", atualizar);
+    return () => consulta.removeEventListener("change", atualizar);
+  }, []);
+  return grande;
+}
 
 /**
  * A entrada da abertura é CSS puro (classes entrada-* do globals.css): começa no primeiro desenho
@@ -22,6 +37,7 @@ export function Abertura() {
   // A imagem se aproxima enquanto a abertura sai da tela. Valor ligado à rolagem: o MotionConfig
   // não o alcança, então o movimento reduzido é checado aqui (só no navegador, sem divergência).
   const escala = useTransform(scrollYProgress, [0, 1], [1, reduzir ? 1 : 1.18]);
+  const telaGrande = useTelaGrande();
 
   return (
     <section
@@ -81,19 +97,15 @@ export function Abertura() {
       <div className="wrap grid flex-1 items-end pb-14 lg:grid-cols-2 lg:items-center lg:pb-24">
         <div className="text-creme lg:pr-10 lg:text-chocolate">
           <h1 className="relative w-fit text-[3.4rem] leading-[0.92] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
-            {PALAVRAS.map((palavra, i) => {
-              const ultima = i === PALAVRAS.length - 1;
-              return (
-                <span
-                  key={palavra + i}
-                  className="entrada-palavra inline-block"
-                  style={{ "--i": i } as CSSProperties}
-                >
-                  {ultima ? <em>{palavra}</em> : palavra}
-                  {ultima ? "" : "\u00a0"}
-                </span>
-              );
-            })}
+            {/* Texto contínuo (sem uma animação por palavra): o recorte do gradiente no texto não
+                alcança palavras animadas em camadas próprias — elas sumiriam. A entrada é do título inteiro. */}
+            <GradientText
+              className="entrada-titulo"
+              colors={telaGrande ? GRADIENTE_CLARO : GRADIENTE_ESCURO}
+              {...GRADIENTE_MOVIMENTO}
+            >
+              {PALAVRAS.slice(0, -1).join(" ")} <em>{PALAVRAS[PALAVRAS.length - 1]}</em>
+            </GradientText>
             {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
             {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
             <img

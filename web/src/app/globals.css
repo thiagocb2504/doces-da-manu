@@ -114,9 +114,9 @@
 .entrada-logo {
   animation: entrada-logo 0.9s var(--ease-doce) both;
 }
-.entrada-palavra {
-  animation: entrada-sobe 0.6s var(--ease-doce) both;
-  animation-delay: calc(0.15s + var(--i) * 0.08s);
+/* O slogan é o maior texto da primeira tela (LCP): só desliza, sem esconder */
+.entrada-titulo {
+  animation: entrada-desliza 0.8s var(--ease-doce) both;
 }
 .entrada-abelha {
   animation: entrada-abelha 1.6s ease-in-out 0.45s both;
@@ -128,7 +128,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .entrada-logo,
-  .entrada-palavra,
+  .entrada-titulo,
   .entrada-abelha {
     animation: aparecer 0.2s ease-out both;
   }
