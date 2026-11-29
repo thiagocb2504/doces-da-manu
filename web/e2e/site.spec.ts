@@ -186,10 +186,81 @@ test.describe("abelhas voando no fundo", () => {
       (imgs) => imgs.filter((i) => getComputedStyle(i).display !== "none").length,
     );
     expect(visiveis).toBeGreaterThanOrEqual(5);
+    await page.waitForTimeout(500);
     const animadas = await page
       .locator("[data-abelhas] .abelha-voo")
-      .evaluateAll((els) => els.filter((e) => getComputedStyle(e).animationName.startsWith("voo")).length);
+      .evaluateAll((els) => els.filter((e) => e.getAnimations().length > 0).length);
     expect(animadas).toBeGreaterThanOrEqual(5);
+  });
+
+  for (const [largura, altura] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    test(`as abelhas voam em várias direções, não só para os lados (${largura}×${altura})`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura });
+      await page.goto("/");
+      await page.waitForTimeout(500);
+      const posicoes = () =>
+        page.locator("[data-abelhas] .abelha-voo").evaluateAll((els) =>
+          els
+            .filter((e) => e.getBoundingClientRect().width > 0)
+            .map((e) => {
+              const r = e.getBoundingClientRect();
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }),
+        );
+      const direcoes = new Set<string>();
+      let verticais = 0;
+      let total = 0;
+      let antes = await posicoes();
+      for (let i = 0; i < 6; i++) {
+        await page.waitForTimeout(500);
+        const depois = await posicoes();
+        depois.forEach((p, j) => {
+          const dx = p.x - antes[j].x;
+          const dy = p.y - antes[j].y;
+          if (Math.hypot(dx, dy) < 2) return;
+          total++;
+          if (Math.abs(dy) > Math.abs(dx)) verticais++;
+          direcoes.add(dx >= 0 ? "direita" : "esquerda");
+          direcoes.add(dy >= 0 ? "baixo" : "cima");
+        });
+        antes = depois;
+      }
+      expect([...direcoes].sort()).toEqual(["baixo", "cima", "direita", "esquerda"]);
+      // Pelo menos 1 em cada 5 movimentos é mais vertical que horizontal.
+      expect(verticais / total).toBeGreaterThanOrEqual(0.2);
+    });
+  }
+
+  test("cada abelha voa de frente para onde está indo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.waitForTimeout(500);
+    const amostra = () =>
+      page.locator("[data-abelhas] .abelha-voo").evaluateAll((els) =>
+        els.map((e) => {
+          const r = e.getBoundingClientRect();
+          const m = new DOMMatrix(getComputedStyle(e).transform);
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, cos: m.a, sen: m.b };
+        }),
+      );
+    const a = await amostra();
+    await page.waitForTimeout(300);
+    const b = await amostra();
+    let conferidas = 0;
+    b.forEach((p, i) => {
+      const dx = p.x - a[i].x;
+      const dy = p.y - a[i].y;
+      const passo = Math.hypot(dx, dy);
+      if (passo < 3) return;
+      // A abelha olha para cima; girada por θ, a frente aponta para (sen θ, -cos θ).
+      const alinhamento = (p.sen * dx - p.cos * dy) / passo;
+      expect(alinhamento, `abelha ${i}`).toBeGreaterThan(0.8);
+      conferidas++;
+    });
+    expect(conferidas).toBeGreaterThanOrEqual(4);
   });
 
   test("no celular voam menos abelhas", async ({ page }) => {

@@ -148,17 +148,12 @@
   overflow: hidden;
   pointer-events: none;
 }
-.abelha-trilha {
-  position: absolute;
-  inset-inline: 0;
-  top: var(--topo);
-}
-.abelha-trilha--volta {
-  transform: scaleX(-1); /* espelha a trilha: voa da direita para a esquerda, de frente */
-}
 .abelha-voo {
-  width: var(--tam);
-  animation: voo var(--dur) linear var(--atraso) infinite;
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* sem display aqui: CSS fora de @layer venceria o max-sm:hidden do Tailwind */
+  transform: translate(-200px, -200px); /* fora da tela até o caminho começar */
   will-change: transform;
 }
 .abelha-voo img {
@@ -167,27 +162,6 @@
   height: auto;
   opacity: 0.45; /* fundo: presentes, mas sem disputar com o texto */
   animation: bater-asas 0.16s ease-in-out infinite alternate;
-}
-/* A abelha da logo olha para cima; rotate(90deg) a deixa de frente para a direita */
-@keyframes voo {
-  0% {
-    transform: translate(-12vw, 0) rotate(95deg);
-  }
-  20% {
-    transform: translate(15vw, calc(var(--onda) * -1)) rotate(75deg);
-  }
-  40% {
-    transform: translate(40vw, var(--onda)) rotate(110deg);
-  }
-  60% {
-    transform: translate(62vw, calc(var(--onda) * -0.7)) rotate(78deg);
-  }
-  80% {
-    transform: translate(86vw, calc(var(--onda) * 0.5)) rotate(100deg);
-  }
-  100% {
-    transform: translate(112vw, 0) rotate(90deg);
-  }
 }
 @keyframes bater-asas {
   to {
