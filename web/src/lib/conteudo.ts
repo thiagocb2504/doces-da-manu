@@ -78,12 +78,13 @@ export const HISTORIA: { provisoria: boolean; paragrafos: string[] } = {
 export const TEXTOS = {
   marca: "Manu Doces Gourmet",
   abertura: {
-    chamada: "Doces gourmet feitos à mão em Brasília",
+    chamada: "Doces gourmet feitos à mão em Brasília, para a sua festa ou para adoçar o dia.",
+    fato: "Atendemos Brasília e região · entrega ou retirada",
     botao: "Encomendar pelo WhatsApp",
   },
   quemFaz: {
     rotulo: "Quem faz",
-    titulo: "Prazer, eu sou a Manu",
+    titulo: "A Manu por trás de cada doce",
     altFoto: "A Manu sorrindo no balcão do quiosque de doces",
   },
   festas: {
@@ -106,7 +107,7 @@ export const TEXTOS = {
   final: {
     titulo: "Bateu vontade?",
     texto: "A Manu responde rapidinho. Conte o que você precisa e deixe o resto com ela.",
-    botao: "Chamar a Manu no WhatsApp",
+    botao: "Encomendar pelo WhatsApp",
     instagram: "Siga @doceesdamanu_ no Instagram",
   },
   flutuante: "Chamar a Manu no WhatsApp",

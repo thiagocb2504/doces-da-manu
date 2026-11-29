@@ -7,3 +7,5 @@ web/playwright-report/
 *.Zone.Identifier
 *:Zone.Identifier
 .env*.local
+web/.shot.mjs
+web/.taste-skill/
