@@ -173,6 +173,20 @@
   color: var(--color-caramelo);
 }
 
+/* Pilha de cartões de "Nossos doces" (ScrollStack): o CSS do componente fica fora de @layer,
+   então os ajustes vêm aqui com seletor mais específico */
+.pilha-doces .scroll-stack__inner {
+  padding-inline: 0;
+}
+.pilha-doces .scroll-stack-card {
+  height: min(68svh, 34rem);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: var(--color-chocolate);
+  color: var(--color-creme);
+}
+
 /* Abelhas voando no fundo do site (AbelhasVoando.tsx) */
 .abelhas {
   position: fixed;

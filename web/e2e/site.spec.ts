@@ -28,6 +28,55 @@ test.describe("abertura", () => {
   });
 });
 
+test.describe("nossos doces em pilha ao rolar", () => {
+  test("são 6 cartões, um por doce", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#doces .scroll-stack-card")).toHaveCount(6);
+  });
+
+  test("ao rolar, os cartões se empilham: o de baixo fica preso, menor e mais escuro", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const cartoes = page.locator("#doces .scroll-stack-card");
+    await cartoes.nth(0).scrollIntoViewIfNeeded();
+    // rola até o segundo cartão cobrir o primeiro
+    await page.evaluate(() => {
+      const segundo = document.querySelectorAll("#doces .scroll-stack-card")[1] as HTMLElement;
+      window.scrollTo(0, segundo.getBoundingClientRect().top + window.scrollY - 140);
+    });
+    await page.waitForTimeout(400);
+    const estado = await page.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll("#doces .scroll-stack-card")] as HTMLElement[];
+      const escala = new DOMMatrix(getComputedStyle(a).transform).a;
+      return {
+        topoA: a.getBoundingClientRect().top,
+        topoB: b.getBoundingClientRect().top,
+        escala,
+        escuro: Number(getComputedStyle(a).getPropertyValue("--scroll-stack-dim") || 0),
+      };
+    });
+    expect(estado.topoA).toBeGreaterThanOrEqual(0); // preso na tela, não saiu por cima
+    expect(estado.topoB).toBeGreaterThan(estado.topoA); // o segundo vem por cima, logo abaixo
+    expect(estado.escala).toBeLessThan(1);
+    expect(estado.escuro).toBeGreaterThan(0);
+  });
+
+  test("a roda do mouse continua com o navegador (sem rolagem sequestrada)", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#doces .scroll-stack-card").first().scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      (window as unknown as { rodaBloqueada: boolean }).rodaBloqueada = false;
+      window.addEventListener("wheel", (e) => {
+        if (e.defaultPrevented) (window as unknown as { rodaBloqueada: boolean }).rodaBloqueada = true;
+      });
+    });
+    await page.mouse.move(700, 400);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as unknown as { rodaBloqueada: boolean }).rodaBloqueada)).toBe(false);
+  });
+});
+
 test.describe("doces e festas", () => {
   const WHATS_FESTA =
     "https://wa.me/5561996349831?text=" +

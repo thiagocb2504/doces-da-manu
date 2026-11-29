@@ -1,21 +1,13 @@
-"use client";
-
-import { motion } from "motion/react";
 import { Imagem } from "@/components/Imagem";
+import ScrollStack, { ScrollStackItem } from "@/components/ScrollStack";
 import { Titulo } from "@/components/Titulo";
 import { DOCES, TEXTOS } from "@/lib/conteudo";
-import { motionTokens } from "@/lib/movimento";
 
-// O deslocamento some sozinho com movimento reduzido (MotionConfig reducedMotion="user").
-const cartao = {
-  escondido: { opacity: 0, y: motionTokens.distance.lg },
-  visivel: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: motionTokens.duration.slow, ease: motionTokens.easing.smooth },
-  },
-};
-
+/**
+ * Nossos doces: um cartão grande por doce que se empilham enquanto a página rola (ScrollStack).
+ * A rolagem continua sendo a do navegador (smoothScroll desligado: no modo de janela ele assumiria
+ * a roda do mouse da página inteira, brigando com a esteira das festas e a foto da abertura).
+ */
 export function NossosDoces() {
   return (
     <section id="doces" className="py-28 lg:py-36">
@@ -28,27 +20,37 @@ export function NossosDoces() {
           <p className="max-w-sm text-lg lg:col-span-4 lg:col-start-9 lg:pt-3">{TEXTOS.doces.texto}</p>
         </div>
 
-        <motion.ul
-          className="mt-16 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3"
-          initial="escondido"
-          whileInView="visivel"
-          viewport={{ once: true, margin: "-10% 0px" }}
-          variants={{ visivel: { transition: { staggerChildren: motionTokens.stagger } } }}
-        >
-          {DOCES.map((doce) => (
-            <motion.li key={doce.id} variants={cartao} data-revela className="group">
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-superficie lg:aspect-[3/2]">
+        <div className="pilha-doces mx-auto mt-16 max-w-4xl">
+          <ScrollStack
+            useWindowScroll
+            smoothScroll={false}
+            stackPosition="12%"
+            itemDistance={90}
+            itemStackDistance={22}
+            itemScale={0.04}
+            baseScale={0.86}
+            dimAmount={0.16}
+            holdDistance={160}
+          >
+            {DOCES.map((doce, i) => (
+              <ScrollStackItem key={doce.id} itemClassName="cartao-doce">
                 <Imagem
                   nome={doce.foto}
                   alt={doce.alt}
-                  sizes="(min-width: 1024px) 30vw, 45vw"
-                  className="size-full object-cover transition-transform duration-500 ease-[var(--ease-doce)] [@media(hover:hover)]:group-hover:scale-[1.03]"
+                  sizes="(min-width: 1024px) 900px, 92vw"
+                  className="absolute inset-0 size-full object-cover"
                 />
-              </div>
-              <h3 className="mt-3 text-xl sm:text-2xl">{doce.nome}</h3>
-            </motion.li>
-          ))}
-        </motion.ul>
+                <div className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/15 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-creme sm:p-10">
+                  <h3 className="text-4xl leading-none sm:text-6xl">{doce.nome}</h3>
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                    {String(i + 1).padStart(2, "0")} / {String(DOCES.length).padStart(2, "0")}
+                  </span>
+                </div>
+              </ScrollStackItem>
+            ))}
+          </ScrollStack>
+        </div>
       </div>
     </section>
   );
