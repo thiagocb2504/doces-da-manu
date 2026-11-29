@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.superpowers/
+web/test-results/
+web/playwright-report/
+*.Zone.Identifier
+*:Zone.Identifier
+.env*.local
