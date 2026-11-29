@@ -468,16 +468,17 @@ test.describe("direção visual: títulos e vídeos", () => {
     expect(altura).toBeLessThanOrEqual(64);
   });
 
-  test("a abertura mostra o vídeo da barraca, mudo e em loop, com a foto como capa", async ({ page }) => {
+  test("a abertura mostra a foto da barraca (sem vídeo), que se aproxima ao rolar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const video = page.locator("#abertura video");
-    await expect(video).toHaveCount(1);
-    for (const attr of ["autoplay", "muted", "loop", "playsinline"]) {
-      expect(await video.evaluate((v, a) => v.hasAttribute(a), attr), attr).toBe(true);
-    }
-    await expect(video).toHaveAttribute("poster", /foto-06/);
-    await expect(video.locator("source")).toHaveAttribute("src", "/video/barraca.mp4");
-    await expect(page.locator("#abertura picture img[fetchpriority='high']")).toHaveCount(1);
+    await expect(page.locator("#abertura video")).toHaveCount(0);
+    const foto = page.locator("#abertura picture img[fetchpriority='high']");
+    await expect(foto).toHaveCount(1);
+    const escala = () =>
+      foto.evaluate((img) => new DOMMatrix(getComputedStyle(img.closest("picture")!.parentElement!).transform).a);
+    const antes = await escala();
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect.poll(escala).toBeGreaterThan(antes + 0.02);
   });
 
   test("o final tem o vídeo da mesa de doces, que só carrega quando chega perto", async ({ page }) => {
@@ -493,7 +494,6 @@ test.describe("direção visual: títulos e vídeos", () => {
   test("com movimento reduzido os vídeos não aparecem", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await expect(page.locator("#abertura video")).toBeHidden();
     await expect(page.locator("#final video")).toBeHidden();
   });
 });

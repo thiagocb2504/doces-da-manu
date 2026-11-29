@@ -46,10 +46,9 @@ export function Abertura() {
       data-enter
       className="relative isolate flex min-h-svh flex-col overflow-hidden"
     >
-      {/* Barraca: fundo inteiro no celular, metade direita no computador. A foto é a capa
-          (carrega primeiro); o vídeo entra por cima quando chega. */}
+      {/* Foto da barraca: fundo inteiro no celular, metade direita no computador; se aproxima ao rolar */}
       <div className="absolute inset-0 -z-10 overflow-hidden lg:inset-y-0 lg:right-0 lg:left-1/2">
-        <motion.div className="relative size-full" style={{ scale: escala }}>
+        <motion.div className="size-full" style={{ scale: escala }}>
           <Imagem
             nome="foto-06"
             alt={ALT_FOTOS_FESTAS["foto-06"]}
@@ -57,17 +56,6 @@ export function Abertura() {
             prioridade
             className="size-full object-cover"
           />
-          <video
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover motion-reduce:hidden"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster="/img/foto-06-800.webp"
-          >
-            <source src="/video/barraca.mp4" type="video/mp4" />
-          </video>
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-t from-chocolate via-chocolate/60 to-chocolate/20 lg:hidden" />
       </div>
