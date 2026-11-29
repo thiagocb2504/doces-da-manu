@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Cores da logo (start.mjs brand da design-taste-frontend), conferidas com a color-expert. */
+@theme {
+  --color-creme: #f6f6f6;
+  --color-superficie: #edeceb;
+  --color-chocolate: #563d2c;
+  --color-chocolate-claro: #604938;
+  --color-caramelo: #836147;
+  --color-caramelo-claro: #c9c0ba;
+  --color-mel: #f9c527;
+  --color-whats: #25d366;
+  --color-whats-tinta: #0b2e17;
+  --color-whats-borda: #138a43;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+
+  --ease-doce: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-creme font-sans text-chocolate antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-variation-settings: "SOFT" 30, "WONK" 0;
+  }
+  ::selection {
+    @apply bg-mel text-chocolate;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-chocolate;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[75rem] px-5 sm:px-8;
+  }
+  .rotulo {
+    @apply text-sm font-medium tracking-[0.08em] text-caramelo uppercase;
+  }
+  .botao-whats {
+    @apply inline-flex items-center rounded-full border border-whats-borda bg-whats font-medium text-whats-tinta;
+    transition:
+      transform 180ms var(--ease-doce),
+      box-shadow 180ms var(--ease-doce),
+      background-color 180ms;
+  }
+  .botao-whats:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgb(19 138 67 / 0.55);
+  }
+  .botao-whats:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: none;
+  }
 }
