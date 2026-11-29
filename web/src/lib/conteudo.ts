@@ -41,7 +41,7 @@ export const DOCES: Doce[] = [
   },
 ];
 
-export const FOTOS_FESTAS = ["foto-06", "foto-08", "foto-01", "foto-03", "foto-05", "foto-11"];
+export const FOTOS_FESTAS = ["foto-08", "foto-05", "foto-01", "foto-06", "foto-11", "foto-03"];
 
 export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-06": "Barraca da Manu ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",

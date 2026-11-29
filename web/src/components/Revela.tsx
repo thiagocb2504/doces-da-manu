@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { motionTokens } from "@/lib/movimento";
 
@@ -12,27 +12,25 @@ type Props = {
   atraso?: number;
 };
 
+const INICIAL = {
+  baixo: { opacity: 0, y: motionTokens.distance.lg },
+  esquerda: { opacity: 0, x: -motionTokens.distance.xl },
+};
+
 /**
- * Aparece uma vez quando entra na tela. O HTML exportado já sai com o estado inicial,
- * igual ao do navegador (sem divergência de hidratação); o <noscript> do layout
- * mostra tudo para quem está sem JavaScript.
+ * Aparece uma vez quando entra na tela. O HTML exportado sai com o mesmo estado inicial
+ * do navegador (sem divergência de hidratação); com movimento reduzido o MotionConfig
+ * tira o deslocamento e sobra só o aparecer; o <noscript> do layout mostra tudo sem JavaScript.
  */
 export function Revela({ children, className, de = "baixo", atraso = 0 }: Props) {
-  const reduzir = useReducedMotion();
-  const deslocamento = reduzir ? 0 : motionTokens.distance.xl;
-  const inicial = de === "esquerda" ? { opacity: 0, x: -deslocamento } : { opacity: 0, y: deslocamento / 2 };
   return (
     <motion.div
       data-revela
       className={className}
-      initial={inicial}
+      initial={INICIAL[de]}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{
-        duration: reduzir ? motionTokens.duration.fast : motionTokens.duration.slow,
-        ease: motionTokens.easing.smooth,
-        delay: reduzir ? 0 : atraso,
-      }}
+      transition={{ duration: motionTokens.duration.slow, ease: motionTokens.easing.smooth, delay: atraso }}
     >
       {children}
     </motion.div>

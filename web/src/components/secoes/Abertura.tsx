@@ -14,7 +14,8 @@ export function Abertura() {
   const secao = useRef<HTMLElement>(null);
   const reduzir = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: secao, offset: ["start start", "end start"] });
-  // A foto se aproxima enquanto a abertura sai da tela; parada para quem pede menos movimento.
+  // A foto se aproxima enquanto a abertura sai da tela. Valor ligado à rolagem: o MotionConfig
+  // não o alcança, então o movimento reduzido é checado aqui (só no navegador, sem divergência).
   const escala = useTransform(scrollYProgress, [0, 1], [1, reduzir ? 1 : 1.18]);
 
   return (
@@ -46,7 +47,7 @@ export function Abertura() {
             width={160}
             height={166}
             className="mb-8 w-24 drop-shadow-sm sm:w-32 lg:w-40"
-            initial={{ opacity: 0, rotate: reduzir ? 0 : -120, scale: reduzir ? 1 : 0.6 }}
+            initial={{ opacity: 0, rotate: -120, scale: 0.6 }}
             animate={{ opacity: 1, rotate: 0, scale: 1 }}
             transition={springs.gentle}
           />
@@ -56,12 +57,12 @@ export function Abertura() {
               <motion.span
                 key={palavra + i}
                 className="inline-block"
-                initial={{ opacity: 0, y: reduzir ? 0 : motionTokens.distance.lg }}
+                initial={{ opacity: 0, y: motionTokens.distance.lg }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: motionTokens.duration.slow,
                   ease: motionTokens.easing.smooth,
-                  delay: reduzir ? 0 : ATRASO_TEXTO + i * motionTokens.stagger,
+                  delay: ATRASO_TEXTO + i * motionTokens.stagger,
                 }}
               >
                 {palavra}
@@ -76,23 +77,19 @@ export function Abertura() {
               width={56}
               height={39}
               className="absolute -top-6 right-0 w-11 sm:-top-8 sm:w-14 lg:-right-4"
-              initial={{ opacity: 0, x: reduzir ? 0 : -220, y: reduzir ? 0 : 90, rotate: reduzir ? 0 : -25 }}
-              animate={
-                reduzir
-                  ? { opacity: 1 }
-                  : { opacity: [0, 1, 1, 1], x: [-220, -120, -40, 0], y: [90, -10, 30, 0], rotate: [-25, 10, -8, 12] }
-              }
+              initial={{ opacity: 0, x: -220, y: 90, rotate: -25 }}
+              animate={{ opacity: [0, 1, 1, 1], x: [-220, -120, -40, 0], y: [90, -10, 30, 0], rotate: [-25, 10, -8, 12] }}
               transition={{ duration: 1.6, ease: "easeInOut", delay: ATRASO_TEXTO + 0.2 }}
             />
           </h1>
 
           <motion.div
-            initial={{ opacity: 0, y: reduzir ? 0 : motionTokens.distance.md }}
+            initial={{ opacity: 0, y: motionTokens.distance.md }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: motionTokens.duration.slow,
               ease: motionTokens.easing.smooth,
-              delay: reduzir ? 0 : ATRASO_TEXTO + 0.4,
+              delay: ATRASO_TEXTO + 0.4,
             }}
           >
             <p className="mt-6 max-w-md text-lg text-creme/90 lg:text-caramelo">{TEXTOS.abertura.chamada}</p>
