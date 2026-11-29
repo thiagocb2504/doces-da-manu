@@ -1,0 +1,113 @@
+export type Doce = { id: string; nome: string; foto: string; alt: string };
+
+export const SLOGAN = "Doces que aquecem o coração";
+
+export const DOCES: Doce[] = [
+  {
+    id: "brigadeiro",
+    nome: "Brigadeiro",
+    foto: "foto-13",
+    alt: "Caixa cheia de brigadeiros com granulado de chocolate em forminhas",
+  },
+  {
+    id: "beijinho",
+    nome: "Beijinho",
+    foto: "foto-09",
+    alt: "Beijinhos de coco ralado ao lado de brigadeiros em forminhas",
+  },
+  {
+    id: "amendoim",
+    nome: "Brigadeiro de amendoim",
+    foto: "foto-14",
+    alt: "Docinhos cobertos de amendoim picado em forminhas brancas",
+  },
+  {
+    id: "morango",
+    nome: "Morango com chocolate",
+    foto: "foto-12",
+    alt: "Espetinhos de morango cobertos de chocolate",
+  },
+  {
+    id: "maca-do-amor",
+    nome: "Maçã do amor",
+    foto: "foto-02",
+    alt: "Maçãs do amor e potes de doces com a etiqueta da Manu na barraca",
+  },
+  {
+    id: "pote",
+    nome: "Doces no pote",
+    foto: "foto-04",
+    alt: "Potes de doces com a etiqueta amarela da Manu Doces Gourmet",
+  },
+];
+
+export const FOTOS_FESTAS = ["foto-06", "foto-08", "foto-01", "foto-03", "foto-05", "foto-11"];
+
+export const ALT_FOTOS_FESTAS: Record<string, string> = {
+  "foto-06": "Barraca da Manu ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",
+  "foto-08": "Prateleira da barraca com o cardápio de festa junina e potes de doces",
+  "foto-01": "Barraca montada no gramado com maçãs do amor e espetinhos de morango",
+  "foto-03": "Estante de madeira com girassóis, doces embalados e o cardápio da Manu",
+  "foto-05": "Docinhos de chocolate numa cestinha em formato de coração",
+  "foto-11": "Barraca da Manu com espetinhos de morango e maçãs do amor na frente",
+};
+
+export const PASSOS: { titulo: string; texto: string }[] = [
+  {
+    titulo: "Escolha os doces",
+    texto: "Veja os doces aqui no site e pense na quantidade e na ocasião.",
+  },
+  {
+    titulo: "Chame no WhatsApp",
+    texto: "Mande uma mensagem para a Manu. Ela tira suas dúvidas e passa o orçamento.",
+  },
+  {
+    titulo: "Combine a entrega",
+    texto: "Combinem a data e se você prefere entrega ou retirada. É só aguardar a doçura chegar.",
+  },
+];
+
+export const HISTORIA: { provisoria: boolean; paragrafos: string[] } = {
+  provisoria: true,
+  paragrafos: [
+    "A Manu faz cada doce à mão, com carinho e capricho em cada detalhe.",
+    "Das barracas de festa junina ao quiosque no shopping, ela leva para Brasília doces que aquecem o coração.",
+  ],
+};
+
+export const TEXTOS = {
+  marca: "Manu Doces Gourmet",
+  abertura: {
+    chamada: "Doces gourmet feitos à mão em Brasília",
+    botao: "Encomendar pelo WhatsApp",
+  },
+  quemFaz: {
+    rotulo: "Quem faz",
+    titulo: "Prazer, eu sou a Manu",
+    altFoto: "A Manu sorrindo no balcão do quiosque de doces",
+  },
+  festas: {
+    rotulo: "Festas juninas e eventos",
+    titulo: "Do arraial para a sua festa",
+    barraca: "Nas festas juninas, a barraca da Manu é parada obrigatória: maçã do amor, espetinho de morango e docinhos para todo lado.",
+    encomenda: "E dá para levar essa alegria para a sua festa também: ela faz doces por encomenda para aniversários, arraiais e eventos.",
+    botao: "Encomendar para minha festa",
+  },
+  doces: {
+    rotulo: "Cardápio",
+    titulo: "Nossos doces",
+    texto: "Feitos à mão, um por um. Quer saber sabores e quantidades? É só chamar no WhatsApp.",
+  },
+  comoEncomendar: {
+    rotulo: "Encomendas",
+    titulo: "Como encomendar",
+    regiao: "Atendemos Brasília e região.",
+  },
+  final: {
+    titulo: "Bateu vontade?",
+    texto: "A Manu responde rapidinho. Conte o que você precisa e deixe o resto com ela.",
+    botao: "Chamar a Manu no WhatsApp",
+    instagram: "Siga @doceesdamanu_ no Instagram",
+  },
+  flutuante: "Chamar a Manu no WhatsApp",
+} as const;
