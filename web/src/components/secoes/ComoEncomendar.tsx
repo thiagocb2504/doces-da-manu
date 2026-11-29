@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Imagem } from "@/components/Imagem";
+import { Titulo } from "@/components/Titulo";
 import { PASSOS, TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
 
@@ -9,14 +10,15 @@ const PASSO_ATRASO = 0.35; // cada passo acende depois do anterior, enquanto a l
 
 export function ComoEncomendar() {
   return (
-    <section id="como-encomendar" className="flex min-h-svh items-center py-24">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <p className="rotulo">{TEXTOS.comoEncomendar.rotulo}</p>
-          <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.comoEncomendar.titulo}</h2>
+    <section id="como-encomendar" className="py-28 lg:py-36">
+      <div className="wrap grid items-start gap-12 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-6">
+          <h2 className="titulo-secao">
+            <Titulo texto={TEXTOS.comoEncomendar.titulo} />
+          </h2>
 
           <motion.ol
-            className="relative mt-10 space-y-9"
+            className="relative mt-12 space-y-9"
             initial="apagado"
             whileInView="aceso"
             viewport={{ once: true, margin: "-15% 0px" }}
@@ -69,7 +71,7 @@ export function ComoEncomendar() {
           <p className="mt-10 font-medium text-chocolate">{TEXTOS.comoEncomendar.regiao}</p>
         </div>
 
-        <div className="aspect-[4/5] max-h-[80svh] overflow-hidden rounded-[2rem] bg-superficie">
+        <div className="aspect-[4/5] max-h-[78svh] overflow-hidden rounded-[2rem] bg-superficie lg:col-span-5 lg:col-start-8">
           <Imagem
             nome="foto-07"
             alt="Potes e caixinhas de doces da Manu prontos no balcão"

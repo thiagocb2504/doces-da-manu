@@ -10,6 +10,7 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"], // itálico para a palavra em destaque dos títulos
 });
 
 const figtree = Figtree({

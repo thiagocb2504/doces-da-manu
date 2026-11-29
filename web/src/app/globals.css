@@ -175,11 +175,27 @@
 }
 
 @layer components {
+  /* Títulos com presença: grandes, entrelinha curta, uma palavra em itálico */
+  .titulo-secao {
+    @apply text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-7xl;
+    letter-spacing: -0.03em;
+  }
+  .titulo-secao em,
+  h1 em {
+    @apply text-caramelo;
+    font-style: italic;
+  }
+  .no-escuro .titulo-secao em {
+    @apply text-mel;
+  }
+  /* No celular o slogan fica sobre o vídeo escuro: o itálico vai para o mel */
+  @media (width < 64rem) {
+    #abertura h1 em {
+      @apply text-mel;
+    }
+  }
   .wrap {
     @apply mx-auto w-full max-w-[75rem] px-5 sm:px-8;
-  }
-  .rotulo {
-    @apply text-sm font-medium tracking-[0.08em] text-caramelo uppercase;
   }
   .botao-whats {
     @apply inline-flex items-center rounded-full border border-whats-borda bg-whats font-medium text-whats-tinta;

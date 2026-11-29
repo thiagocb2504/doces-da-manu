@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Imagem } from "@/components/Imagem";
+import { Titulo } from "@/components/Titulo";
 import { DOCES, TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
 
@@ -17,16 +18,18 @@ const cartao = {
 
 export function NossosDoces() {
   return (
-    <section id="doces" className="flex min-h-svh items-center py-24">
+    <section id="doces" className="py-28 lg:py-36">
       <div className="wrap">
-        <div className="max-w-2xl">
-          <p className="rotulo">{TEXTOS.doces.rotulo}</p>
-          <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.doces.titulo}</h2>
-          <p className="mt-4 text-lg">{TEXTOS.doces.texto}</p>
+        {/* Título à esquerda, apoio numa coluna estreita alinhada ao topo do título */}
+        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-x-6">
+          <h2 className="titulo-secao lg:col-span-7">
+            <Titulo texto={TEXTOS.doces.titulo} />
+          </h2>
+          <p className="max-w-sm text-lg lg:col-span-4 lg:col-start-9 lg:pt-3">{TEXTOS.doces.texto}</p>
         </div>
 
         <motion.ul
-          className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3"
+          className="mt-16 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3"
           initial="escondido"
           whileInView="visivel"
           viewport={{ once: true, margin: "-10% 0px" }}

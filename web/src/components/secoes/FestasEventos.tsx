@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useLayoutEffect, useRef, useState } from "react";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Imagem } from "@/components/Imagem";
+import { Titulo } from "@/components/Titulo";
 import { ALT_FOTOS_FESTAS, FOTOS_FESTAS, TEXTOS } from "@/lib/conteudo";
 import { MENSAGENS } from "@/lib/contato";
 
@@ -39,12 +40,12 @@ export function FestasEventos() {
       className="relative h-[260svh] bg-superficie [overflow-x:clip] motion-reduce:h-auto motion-reduce:py-24"
     >
       <div className="sticky top-0 flex h-svh flex-col justify-center-safe overflow-hidden py-12 max-sm:[@media(max-height:740px)]:py-5 motion-reduce:static motion-reduce:h-auto motion-reduce:overflow-visible motion-reduce:py-0">
-        <div className="wrap grid gap-6 max-sm:[@media(max-height:740px)]:gap-3 lg:grid-cols-2 lg:items-end lg:gap-16">
-          <div>
-            <p className="rotulo">{TEXTOS.festas.rotulo}</p>
-            <h2 className="mt-4 text-4xl leading-tight sm:text-5xl max-sm:[@media(max-height:740px)]:mt-2 max-sm:[@media(max-height:740px)]:text-3xl">{TEXTOS.festas.titulo}</h2>
-          </div>
-          <div className="text-lg max-sm:[@media(max-height:740px)]:text-base">
+        {/* Título à esquerda, apoio numa coluna estreita alinhada ao topo do título */}
+        <div className="wrap grid items-start gap-6 max-sm:[@media(max-height:740px)]:gap-3 lg:grid-cols-12 lg:gap-x-8">
+          <h2 className="titulo-secao lg:col-span-7 max-sm:[@media(max-height:740px)]:text-4xl">
+            <Titulo texto={TEXTOS.festas.titulo} />
+          </h2>
+          <div className="max-w-sm text-lg max-sm:[@media(max-height:740px)]:text-base lg:col-span-4 lg:col-start-9 lg:pt-3">
             <p>{TEXTOS.festas.barraca}</p>
             <p className="mt-4 max-sm:[@media(max-height:740px)]:mt-2">{TEXTOS.festas.encomenda}</p>
             <BotaoWhatsApp variante="principal" mensagem={MENSAGENS.festa} className="mt-6 max-sm:[@media(max-height:740px)]:mt-4">

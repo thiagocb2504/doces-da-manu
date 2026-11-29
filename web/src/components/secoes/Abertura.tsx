@@ -2,8 +2,10 @@
 
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { type CSSProperties, useRef } from "react";
+import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Imagem } from "@/components/Imagem";
+import { INSTAGRAM_URL } from "@/lib/contato";
 import { ALT_FOTOS_FESTAS, SLOGAN, TEXTOS } from "@/lib/conteudo";
 
 const PALAVRAS = SLOGAN.split(" ");
@@ -11,13 +13,13 @@ const PALAVRAS = SLOGAN.split(" ");
 /**
  * A entrada da abertura é CSS puro (classes entrada-* do globals.css): começa no primeiro desenho
  * da página, sem esperar o JavaScript, para o texto principal aparecer cedo no celular (LCP).
- * A aproximação da foto com a rolagem continua no Motion.
+ * A aproximação da imagem com a rolagem continua no Motion.
  */
 export function Abertura() {
   const secao = useRef<HTMLElement>(null);
   const reduzir = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: secao, offset: ["start start", "end start"] });
-  // A foto se aproxima enquanto a abertura sai da tela. Valor ligado à rolagem: o MotionConfig
+  // A imagem se aproxima enquanto a abertura sai da tela. Valor ligado à rolagem: o MotionConfig
   // não o alcança, então o movimento reduzido é checado aqui (só no navegador, sem divergência).
   const escala = useTransform(scrollYProgress, [0, 1], [1, reduzir ? 1 : 1.18]);
 
@@ -26,11 +28,12 @@ export function Abertura() {
       id="abertura"
       ref={secao}
       data-enter
-      className="relative isolate flex min-h-svh items-end overflow-hidden lg:items-center"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden"
     >
-      {/* Foto: fundo inteiro no celular, metade direita no computador */}
+      {/* Barraca: fundo inteiro no celular, metade direita no computador. A foto é a capa
+          (carrega primeiro); o vídeo entra por cima quando chega. */}
       <div className="absolute inset-0 -z-10 overflow-hidden lg:inset-y-0 lg:right-0 lg:left-1/2">
-        <motion.div className="size-full" style={{ scale: escala }}>
+        <motion.div className="relative size-full" style={{ scale: escala }}>
           <Imagem
             nome="foto-06"
             alt={ALT_FOTOS_FESTAS["foto-06"]}
@@ -38,32 +41,59 @@ export function Abertura() {
             prioridade
             className="size-full object-cover"
           />
+          <video
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover motion-reduce:hidden"
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/img/foto-06-800.webp"
+          >
+            <source src="/video/barraca.mp4" type="video/mp4" />
+          </video>
         </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-chocolate via-chocolate/55 to-chocolate/10 lg:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-t from-chocolate via-chocolate/60 to-chocolate/20 lg:hidden" />
       </div>
 
-      <div className="wrap grid pt-28 pb-12 lg:grid-cols-2 lg:py-24">
-        <div className="max-w-xl text-creme lg:pr-12 lg:text-chocolate">
-          {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
-          <img
-            src="/img/logo-manu-320.webp"
-            alt="Logo da Manu Doces Gourmet"
-            width={160}
-            height={166}
-            className="entrada-logo mb-8 w-24 drop-shadow-sm sm:w-32 lg:w-40"
-          />
+      <header className="wrap flex items-center justify-between py-5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
+        <img
+          src="/img/logo-manu-320.webp"
+          alt="Logo da Manu Doces Gourmet"
+          width={58}
+          height={60}
+          className="entrada-logo h-14 w-auto drop-shadow-sm"
+        />
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram da Manu"
+          className="flex size-11 items-center justify-center rounded-full text-creme drop-shadow transition-transform hover:-translate-y-0.5"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="currentColor">
+            <path d={siInstagram.path} />
+          </svg>
+        </a>
+      </header>
 
-          <h1 className="relative w-fit text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl">
-            {PALAVRAS.map((palavra, i) => (
-              <span
-                key={palavra + i}
-                className="entrada-palavra inline-block"
-                style={{ "--i": i } as CSSProperties}
-              >
-                {palavra}
-                {i < PALAVRAS.length - 1 ? "\u00a0" : ""}
-              </span>
-            ))}
+      <div className="wrap grid flex-1 items-end pb-14 lg:grid-cols-2 lg:items-center lg:pb-24">
+        <div className="text-creme lg:pr-10 lg:text-chocolate">
+          <h1 className="relative w-fit text-[3.4rem] leading-[0.92] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
+            {PALAVRAS.map((palavra, i) => {
+              const ultima = i === PALAVRAS.length - 1;
+              return (
+                <span
+                  key={palavra + i}
+                  className="entrada-palavra inline-block"
+                  style={{ "--i": i } as CSSProperties}
+                >
+                  {ultima ? <em>{palavra}</em> : palavra}
+                  {ultima ? "" : "\u00a0"}
+                </span>
+              );
+            })}
             {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
             {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
             <img
@@ -72,12 +102,12 @@ export function Abertura() {
               aria-hidden="true"
               width={56}
               height={39}
-              className="entrada-abelha absolute -top-6 right-0 w-11 sm:-top-8 sm:w-14 lg:-right-4"
+              className="entrada-abelha absolute -top-7 right-0 w-12 sm:-top-9 sm:w-14 lg:-right-6"
             />
           </h1>
 
-          <div className="entrada-texto">
-            <p className="mt-6 max-w-md text-lg text-creme lg:text-chocolate">{TEXTOS.abertura.chamada}</p>
+          <div className="entrada-texto mt-8 max-w-md">
+            <p className="text-lg text-creme lg:text-chocolate">{TEXTOS.abertura.chamada}</p>
             <BotaoWhatsApp variante="principal" className="mt-8">
               {TEXTOS.abertura.botao}
             </BotaoWhatsApp>

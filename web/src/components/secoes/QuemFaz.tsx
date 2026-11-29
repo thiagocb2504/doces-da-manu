@@ -1,33 +1,37 @@
 import { Imagem } from "@/components/Imagem";
 import { Revela } from "@/components/Revela";
+import { Titulo } from "@/components/Titulo";
 import { HISTORIA, TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
 
 export function QuemFaz() {
   return (
-    <section id="quem-faz" className="flex min-h-svh items-center py-24">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        <Revela de="esquerda" className="order-2 lg:order-1">
-          <div className="mx-auto aspect-[9/14] lg:ml-0 max-h-[80svh] overflow-hidden rounded-[2rem] bg-superficie">
+    <section id="quem-faz" className="py-28 lg:py-36">
+      <div className="wrap grid items-start gap-12 lg:grid-cols-12 lg:gap-x-8">
+        <Revela de="esquerda" className="order-2 lg:order-1 lg:col-span-5">
+          <div className="aspect-[4/5] max-h-[78svh] overflow-hidden rounded-[2rem] bg-superficie">
             <Imagem
               nome="foto-15"
               alt={TEXTOS.quemFaz.altFoto}
               sizes="(min-width: 1024px) 40vw, 90vw"
-              className="size-full object-cover object-[50%_35%]"
+              className="size-full object-cover object-[50%_45%]"
             />
           </div>
         </Revela>
 
-        <div className="order-1 lg:order-2">
+        <div className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7 lg:pt-2">
           <Revela>
-            <p className="rotulo">{TEXTOS.quemFaz.rotulo}</p>
-            <h2 className="mt-4 text-4xl leading-tight sm:text-5xl">{TEXTOS.quemFaz.titulo}</h2>
+            <h2 className="titulo-secao">
+              <Titulo texto={TEXTOS.quemFaz.titulo} />
+            </h2>
           </Revela>
-          {HISTORIA.paragrafos.map((paragrafo, i) => (
-            <Revela key={paragrafo} atraso={(i + 1) * motionTokens.stagger * 1.5}>
-              <p className="mt-6 max-w-prose text-lg">{paragrafo}</p>
-            </Revela>
-          ))}
+          <div className="mt-10 max-w-md">
+            {HISTORIA.paragrafos.map((paragrafo, i) => (
+              <Revela key={paragrafo} atraso={(i + 1) * motionTokens.stagger * 1.5} className={i > 0 ? "mt-5" : ""}>
+                <p className="text-lg">{paragrafo}</p>
+              </Revela>
+            ))}
+          </div>
         </div>
       </div>
     </section>

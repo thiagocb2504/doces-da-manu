@@ -279,6 +279,58 @@ test.describe("abelhas voando no fundo", () => {
   });
 });
 
+test.describe("direção visual: títulos e vídeos", () => {
+  test("nenhuma seção tem etiqueta em maiúsculas acima do título", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".rotulo")).toHaveCount(0);
+  });
+
+  test("todo título de seção destaca uma palavra em itálico", async ({ page }) => {
+    await page.goto("/");
+    const semItalico = await page.$$eval("h1, section h2", (ts) =>
+      ts.filter((t) => !t.querySelector("em")).map((t) => t.textContent),
+    );
+    expect(semItalico).toEqual([]);
+  });
+
+  test("a logo fica numa barra no topo da abertura, não em cima do slogan", async ({ page }) => {
+    await page.goto("/");
+    const logo = page.locator("#abertura header img[alt*='Logo']");
+    await expect(logo).toBeVisible();
+    const altura = await logo.evaluate((el) => el.getBoundingClientRect().height);
+    expect(altura).toBeLessThanOrEqual(64);
+  });
+
+  test("a abertura mostra o vídeo da barraca, mudo e em loop, com a foto como capa", async ({ page }) => {
+    await page.goto("/");
+    const video = page.locator("#abertura video");
+    await expect(video).toHaveCount(1);
+    for (const attr of ["autoplay", "muted", "loop", "playsinline"]) {
+      expect(await video.evaluate((v, a) => v.hasAttribute(a), attr), attr).toBe(true);
+    }
+    await expect(video).toHaveAttribute("poster", /foto-06/);
+    await expect(video.locator("source")).toHaveAttribute("src", "/video/barraca.mp4");
+    await expect(page.locator("#abertura picture img[fetchpriority='high']")).toHaveCount(1);
+  });
+
+  test("o final tem o vídeo da mesa de doces, que só carrega quando chega perto", async ({ page }) => {
+    await page.goto("/");
+    const video = page.locator("#final video");
+    await expect(video).toHaveAttribute("preload", "none");
+    await expect(video.locator("source")).toHaveAttribute("src", "/video/mesa.mp4");
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await page.locator("#final").scrollIntoViewIfNeeded();
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  });
+
+  test("com movimento reduzido os vídeos não aparecem", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("#abertura video")).toBeHidden();
+    await expect(page.locator("#final video")).toBeHidden();
+  });
+});
+
 test.describe("achados da revisão final", () => {
   test("no ano seguinte ao build a página não é recriada no navegador", async ({ page }) => {
     const erros: string[] = [];
@@ -302,11 +354,11 @@ test.describe("achados da revisão final", () => {
       });
       await page.waitForTimeout(400);
       const r = await page.evaluate(() => ({
-        rotulo: document.querySelector("#festas .rotulo")!.getBoundingClientRect().top,
+        titulo: document.querySelector("#festas h2")!.getBoundingClientRect().top,
         foto: document.querySelector("#festas picture img")!.getBoundingClientRect().bottom,
         tela: window.innerHeight,
       }));
-      expect(r.rotulo).toBeGreaterThanOrEqual(0);
+      expect(r.titulo).toBeGreaterThanOrEqual(0);
       expect(r.foto).toBeLessThanOrEqual(r.tela);
     });
   }

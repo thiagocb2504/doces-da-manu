@@ -1,10 +1,10 @@
 "use client";
 
 import { motion, useAnimation } from "motion/react";
-import { useEffect } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
-import { Imagem } from "@/components/Imagem";
+import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
@@ -32,16 +32,40 @@ function usePulso() {
   return controles;
 }
 
+/** O vídeo de fundo só baixa e toca quando a seção chega perto da tela; pausa quando sai. */
+function useVideoPerto(video: RefObject<HTMLVideoElement | null>) {
+  useEffect(() => {
+    const el = video.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) void el.play().catch(() => {});
+        else el.pause();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, [video]);
+}
+
 /** `ano` vem da página (componente de servidor): fica fixo no build, igual no HTML e no navegador. */
 export function Final({ ano }: { ano: number }) {
   const pulso = usePulso();
+  const video = useRef<HTMLVideoElement>(null);
+  useVideoPerto(video);
 
   return (
-    <section id="final" className="flex min-h-svh flex-col bg-chocolate text-creme">
-      <div className="wrap grid flex-1 items-center gap-12 py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
-        <div>
-          <h2 className="text-4xl leading-tight sm:text-5xl">{TEXTOS.final.titulo}</h2>
-          <p className="mt-6 max-w-md text-lg">{TEXTOS.final.texto}</p>
+    <section
+      id="final"
+      className="no-escuro flex min-h-svh flex-col bg-chocolate text-creme"
+    >
+      <div className="wrap grid flex-1 items-center gap-12 py-28 lg:grid-cols-12 lg:gap-x-8">
+        <div className="lg:col-span-7">
+          <h2 className="titulo-secao text-[3rem] sm:text-6xl lg:text-[5.5rem]">
+            <Titulo texto={TEXTOS.final.titulo} />
+          </h2>
+          <p className="mt-8 max-w-md text-lg">{TEXTOS.final.texto}</p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <motion.div animate={pulso} className="origin-center">
               <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
@@ -63,13 +87,19 @@ export function Final({ ano }: { ano: number }) {
           </div>
         </div>
 
-        <div className="mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] lg:mr-0">
-          <Imagem
-            nome="foto-10"
-            alt="Brigadeiros de chocolate em formato de ovinho, cobertos de granulado"
-            sizes="(min-width: 1024px) 30vw, 90vw"
+        {/* Vídeo vertical da mesa de doces, numa moldura do tamanho dele (nítido, como um Reels) */}
+        <div className="mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-[2rem] bg-chocolate-claro lg:col-span-4 lg:col-start-9 lg:max-w-none motion-reduce:hidden">
+          <video
+            ref={video}
+            aria-hidden="true"
             className="size-full object-cover"
-          />
+            muted
+            loop
+            playsInline
+            preload="none"
+          >
+            <source src="/video/mesa.mp4" type="video/mp4" />
+          </video>
         </div>
       </div>
 
