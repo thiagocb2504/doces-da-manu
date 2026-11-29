@@ -158,6 +158,21 @@
     transform: translateY(-2px);
     box-shadow: 0 10px 24px -10px rgb(19 138 67 / 0.55);
   }
+  /* Botão secundário: mesmo formato do principal, só contorno (sobre o fundo chocolate) */
+  .botao-contorno {
+    @apply inline-flex items-center rounded-full border border-creme/35 font-medium text-creme;
+    transition:
+      transform 180ms var(--ease-doce),
+      background-color 180ms,
+      border-color 180ms;
+  }
+  .botao-contorno:hover {
+    @apply border-creme/70 bg-creme/10;
+    transform: translateY(-2px);
+  }
+  .botao-contorno:active {
+    transform: translateY(0) scale(0.96);
+  }
   .botao-whats:active {
     transform: translateY(0) scale(0.96);
     box-shadow: none;

@@ -2,6 +2,7 @@
 
 import { motion, useAnimation } from "motion/react";
 import { useEffect } from "react";
+import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Imagem } from "@/components/Imagem";
 import { INSTAGRAM_URL } from "@/lib/contato";
@@ -37,23 +38,27 @@ export function Final() {
 
   return (
     <section id="final" className="flex min-h-svh flex-col bg-chocolate text-creme">
-      <div className="wrap grid flex-1 items-center gap-12 py-24 lg:grid-cols-2 lg:gap-20">
+      <div className="wrap grid flex-1 items-center gap-12 py-24 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <div>
           <h2 className="text-4xl leading-tight sm:text-5xl">{TEXTOS.final.titulo}</h2>
           <p className="mt-6 max-w-md text-lg">{TEXTOS.final.texto}</p>
-          <motion.div animate={pulso} className="mt-10 inline-block origin-left">
-            <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
-          </motion.div>
-          <p className="mt-8">
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <motion.div animate={pulso} className="origin-center">
+              <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
+            </motion.div>
+            {/* Par do botão principal: mesmo formato e altura, só contorno */}
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center font-medium text-mel underline decoration-mel/40 underline-offset-4 transition-colors hover:decoration-mel"
+              className="botao-contorno min-h-12 gap-2.5 px-6 text-base"
             >
-              {TEXTOS.final.instagram}
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="currentColor">
+                <path d={siInstagram.path} />
+              </svg>
+              <span>{TEXTOS.final.instagram}</span>
             </a>
-          </p>
+          </div>
         </div>
 
         <div className="mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] lg:mr-0">

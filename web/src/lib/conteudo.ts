@@ -108,7 +108,7 @@ export const TEXTOS = {
     titulo: "Bateu vontade?",
     texto: "A Manu responde rapidinho. Conte o que você precisa e deixe o resto com ela.",
     botao: "Encomendar pelo WhatsApp",
-    instagram: "Siga @doceesdamanu_ no Instagram",
+    instagram: "Seguir no Instagram",
   },
   flutuante: "Chamar a Manu no WhatsApp",
 } as const;
