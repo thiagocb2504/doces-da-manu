@@ -11,3 +11,7 @@ web/.shot.mjs
 web/.taste-skill/
 web/.foco.mjs
 web/.abelhas-debug.mjs
+
+# documentos de planejamento (ficam só na máquina)
+docs/superpowers/
+.claude/
