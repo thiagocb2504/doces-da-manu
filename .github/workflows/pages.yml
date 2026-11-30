@@ -23,9 +23,6 @@ jobs:
     defaults:
       run:
         working-directory: web
-    env:
-      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,8 +31,13 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # Os testes rodam com os caminhos locais (sem prefixo), como na máquina de desenvolvimento
       - run: npm test
+      # Só o build leva o prefixo do repositório e o endereço público do site
       - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       # Sem Jekyll: ele esconderia a pasta _next
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
