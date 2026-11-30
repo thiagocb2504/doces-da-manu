@@ -24,6 +24,7 @@ export function CarrosselFestas() {
   const caixa = useRef<HTMLDivElement>(null);
   const [perto, setPerto] = useState(false);
   const [semWebgl, setSemWebgl] = useState(false);
+  const [celular, setCelular] = useState(false);
 
   useEffect(() => {
     const el = caixa.current;
@@ -32,6 +33,7 @@ export function CarrosselFestas() {
       ([entrada]) => {
         if (!entrada.isIntersecting) return;
         setSemWebgl(!document.createElement("canvas").getContext("webgl2"));
+        setCelular(window.matchMedia("(max-width: 639px)").matches);
         setPerto(true);
         observador.disconnect();
       },
@@ -42,7 +44,7 @@ export function CarrosselFestas() {
   }, []);
 
   return (
-    <div ref={caixa} className="h-[min(72svh,38rem)] min-h-[26rem] w-full text-chocolate">
+    <div ref={caixa} className="h-[52svh] min-h-[20rem] w-full text-chocolate sm:h-[min(72svh,38rem)] sm:min-h-[26rem]">
       {perto && !semWebgl && (
         <FlexCarousel
           items={ITENS}
@@ -50,7 +52,7 @@ export function CarrosselFestas() {
           preset="liquid"
           intro="rise"
           fit="portrait"
-          cardHeight={0.62}
+          cardHeight={celular ? 0.74 : 0.62}
           // fotos coladas, sem espaço em branco entre elas (cantos retos para não sobrar "dentes")
           gap={0}
           radius={0}
@@ -58,7 +60,8 @@ export function CarrosselFestas() {
           // Sem borrão: o "arco-íris" da lente (dispersão) espalhava a imagem onde a fileira curva.
           // A curvatura fica um pouco mais suave; o efeito de vidro continua.
           dispersion={0}
-          bend={0.26}
+          // no celular a tela estreita exagera a curva: fica mais suave
+          bend={celular ? 0.12 : 0.26}
           conveyor={VELOCIDADE_ESTEIRA}
           onUnsupported={() => setSemWebgl(true)}
           captureWheel={false}

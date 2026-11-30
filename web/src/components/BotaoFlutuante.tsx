@@ -34,7 +34,7 @@ export function BotaoFlutuante() {
   return (
     <motion.div
       inert={!visivel}
-      className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6"
+      className="fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 sm:right-6 sm:bottom-6"
       initial={{ ...ESCONDIDO, visibility: "hidden" }}
       animate={
         visivel

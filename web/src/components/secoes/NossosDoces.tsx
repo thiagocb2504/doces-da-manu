@@ -41,12 +41,16 @@ export function NossosDoces() {
                   className="absolute inset-0 size-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/15 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-creme sm:p-10">
-                  <h3 className="text-4xl leading-none sm:text-6xl">{doce.nome}</h3>
-                  <span className="shrink-0 text-sm font-medium tabular-nums">
-                    {String(i + 1).padStart(2, "0")} / {String(DOCES.length).padStart(2, "0")}
-                  </span>
-                </div>
+                {/* número no alto (no celular o botão flutuante fica no canto de baixo) */}
+                <span
+                  data-contador
+                  className="absolute top-0 right-0 m-4 rounded-full bg-chocolate/55 px-3 py-1 text-sm font-medium text-creme tabular-nums backdrop-blur-sm sm:m-6"
+                >
+                  {String(i + 1).padStart(2, "0")} / {String(DOCES.length).padStart(2, "0")}
+                </span>
+                <h3 className="absolute inset-x-0 bottom-0 p-6 pr-16 text-4xl leading-none text-creme sm:p-10 sm:text-6xl">
+                  {doce.nome}
+                </h3>
               </ScrollStackItem>
             ))}
           </ScrollStack>

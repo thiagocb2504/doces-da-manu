@@ -547,6 +547,43 @@ test.describe("direção visual: títulos e vídeos", () => {
   });
 });
 
+test.describe("celular: ajustes de responsividade", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("a abelha da abertura pousa acima do slogan, sem cobrir as letras", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(2300);
+    const r = await page.evaluate(() => ({
+      abelha: document.querySelector("#abertura h1 img")!.getBoundingClientRect().bottom,
+      texto: document.querySelector("#abertura h1 .gradient-text")!.getBoundingClientRect().top,
+    }));
+    expect(r.abelha).toBeLessThanOrEqual(r.texto + 2);
+  });
+
+  test("o número dos cartões de doces fica no alto, longe do botão flutuante", async ({ page }) => {
+    await page.goto("/");
+    const r = await page.evaluate(() => {
+      const c = document.querySelector("#doces .scroll-stack-card")!;
+      const n = c.querySelector("[data-contador]")!;
+      return { cartao: c.getBoundingClientRect().top, numero: n.getBoundingClientRect().top };
+    });
+    expect(r.numero - r.cartao).toBeLessThan(80);
+  });
+
+  test("o botão flutuante é menor no celular", async ({ page }) => {
+    await page.goto("/");
+    const lado = await page.getByTestId("botao-flutuante").evaluate((e) => e.getBoundingClientRect().width);
+    expect(lado).toBeLessThanOrEqual(48);
+  });
+
+  test("o carrossel de festas não deixa vão grande no celular", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    const altura = await page.locator("#festas .flex-carousel").evaluate((e) => e.getBoundingClientRect().height, undefined, { timeout: 10000 });
+    expect(altura).toBeLessThanOrEqual(812 * 0.6);
+  });
+});
+
 test.describe("achados da revisão final", () => {
   test("no ano seguinte ao build a página não é recriada no navegador", async ({ page }) => {
     const erros: string[] = [];

@@ -103,7 +103,7 @@ export function Abertura() {
               aria-hidden="true"
               width={56}
               height={39}
-              className="entrada-abelha absolute -top-7 right-0 w-12 sm:-top-9 sm:w-14 lg:-right-6"
+              className="entrada-abelha absolute -top-12 right-1 w-11 sm:-top-9 sm:right-0 sm:w-14 lg:-right-6"
             />
           </h1>
 
