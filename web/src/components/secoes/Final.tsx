@@ -8,6 +8,7 @@ import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
+import { caminho } from "@/lib/caminho";
 
 /** Pulso discreto no botão; para com a aba escondida (motion-advanced, regra 2). */
 function usePulso() {
@@ -98,7 +99,7 @@ export function Final({ ano }: { ano: number }) {
             playsInline
             preload="none"
           >
-            <source src="/video/mesa.mp4" type="video/mp4" />
+            <source src={caminho("/video/mesa.mp4")} type="video/mp4" />
           </video>
         </div>
       </div>

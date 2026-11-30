@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { caminho } from "@/lib/caminho";
 
 type Ponto = [number, number]; // fração da largura e da altura da tela (fora de 0..1 = fora da tela)
 
@@ -140,7 +141,7 @@ export function AbelhasVoando() {
           style={{ width: a.tamanho, height: a.tamanho }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- export estático; arquivo de 5 KB já usado na abertura */}
-          <img src="/img/abelha-112.webp" alt="" width={112} height={78} />
+          <img src={caminho("/img/abelha-112.webp")} alt="" width={112} height={78} />
         </div>
       ))}
     </div>

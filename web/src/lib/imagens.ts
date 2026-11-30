@@ -1,9 +1,11 @@
+import { caminho } from "./caminho";
+
 export const LARGURAS = [400, 800, 1200] as const;
 
 export type FormatoImagem = "avif" | "webp";
 
 export function caminhoImagem(nome: string, largura: number, formato: FormatoImagem): string {
-  return `/img/${nome}-${largura}.${formato}`;
+  return caminho(`/img/${nome}-${largura}.${formato}`);
 }
 
 // Proporção altura/largura das fotos originais (a maioria 3:4; foto-05 quadrada; 09, 10, 14 e 15 em 9:16).

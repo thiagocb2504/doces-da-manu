@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import FlexCarousel from "@/components/FlexCarousel";
 import { Imagem } from "@/components/Imagem";
 import { ALT_FOTOS_FESTAS, FOTOS_FESTAS, TITULOS_FESTAS } from "@/lib/conteudo";
+import { caminho } from "@/lib/caminho";
 
 const ITENS = FOTOS_FESTAS.map((foto) => ({
-  src: `/img/${foto}-800.webp`,
+  src: caminho(`/img/${foto}-800.webp`),
   alt: ALT_FOTOS_FESTAS[foto],
   title: TITULOS_FESTAS[foto],
 }));

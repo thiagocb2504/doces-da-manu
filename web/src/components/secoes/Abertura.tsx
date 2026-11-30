@@ -9,6 +9,7 @@ import { Imagem } from "@/components/Imagem";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { ALT_FOTOS_FESTAS, SLOGAN, TEXTOS } from "@/lib/conteudo";
 import { GRADIENTE_CLARO, GRADIENTE_ESCURO, GRADIENTE_MOVIMENTO } from "@/lib/gradientes";
+import { caminho } from "@/lib/caminho";
 
 const PALAVRAS = SLOGAN.split(" ");
 
@@ -63,7 +64,7 @@ export function Abertura() {
       <header className="wrap flex items-center justify-between py-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
         <img
-          src="/img/logo-manu-320.webp"
+          src={caminho("/img/logo-manu-320.webp")}
           alt="Logo da Manu Doces Gourmet"
           width={58}
           height={60}
@@ -97,7 +98,7 @@ export function Abertura() {
             {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
             {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
             <img
-              src="/img/abelha-112.webp"
+              src={caminho("/img/abelha-112.webp")}
               alt=""
               aria-hidden="true"
               width={56}

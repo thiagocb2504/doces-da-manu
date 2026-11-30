@@ -4,6 +4,7 @@ import { DadosEstruturados } from "@/components/DadosEstruturados";
 import { Provedores } from "@/components/Provedores";
 import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
 import "./globals.css";
+import { caminho } from "@/lib/caminho";
 
 // Só o peso 400 dos títulos: a versão variável com os eixos SOFT/WONK/opsz pesava 121 KB no celular.
 const fraunces = Fraunces({
@@ -22,18 +23,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITULO_SITE,
   description: DESCRICAO_SITE,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE_URL}/` },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "/",
+    url: `${SITE_URL}/`,
     siteName: "Manu Doces Gourmet",
     title: TITULO_SITE,
     description: DESCRICAO_SITE,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Barraca da Manu Doces Gourmet com a logo" }],
+    images: [{ url: `${SITE_URL}/og.jpg`, width: 1200, height: 630, alt: "Barraca da Manu Doces Gourmet com a logo" }],
   },
-  twitter: { card: "summary_large_image", title: TITULO_SITE, description: DESCRICAO_SITE, images: ["/og.jpg"] },
-  icons: { icon: "/img/logo-manu.png", apple: "/img/logo-manu.png" },
+  twitter: { card: "summary_large_image", title: TITULO_SITE, description: DESCRICAO_SITE, images: [`${SITE_URL}/og.jpg`] },
+  icons: { icon: caminho("/img/logo-manu.png"), apple: caminho("/img/logo-manu.png") },
   other: { "page-type": "product", "site-kind": "other" },
 };
 
