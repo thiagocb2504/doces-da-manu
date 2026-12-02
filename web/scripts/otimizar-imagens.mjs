@@ -41,12 +41,17 @@ async function gerarPrevia() {
 }
 
 await mkdir(DESTINO, { recursive: true });
-const fotos = (await readdir(ORIGEM)).filter((f) => /^foto-\d+\.jpe?g$/i.test(f)).sort();
+// Sem argumentos: todas as fotos e a prévia. Com argumentos (ex.: foto-16 foto-17): só essas.
+const so = process.argv.slice(2);
+const fotos = (await readdir(ORIGEM))
+  .filter((f) => /^foto-\d+\.jpe?g$/i.test(f))
+  .filter((f) => !so.length || so.includes(f.replace(/\.jpe?g$/i, "")))
+  .sort();
 for (const foto of fotos) {
   for (const largura of LARGURAS) {
     await gerar(foto, largura, "avif");
     await gerar(foto, largura, "webp");
   }
 }
-await gerarPrevia();
-console.log(`${fotos.length} fotos otimizadas e public/og.jpg gerada`);
+if (!so.length) await gerarPrevia();
+console.log(`${fotos.length} fotos otimizadas${so.length ? "" : " e public/og.jpg gerada"}`);

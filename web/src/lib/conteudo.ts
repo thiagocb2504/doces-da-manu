@@ -22,32 +22,32 @@ export const DOCES: Doce[] = [
     alt: "Docinhos cobertos de amendoim picado em forminhas brancas",
   },
   {
-    id: "morango",
-    nome: "Morango com chocolate",
-    foto: "foto-12",
-    alt: "Espetinhos de morango cobertos de chocolate",
-  },
-  {
     id: "maca-do-amor",
     nome: "Maçã do amor",
-    foto: "foto-02",
-    alt: "Maçãs do amor e potes de doces com a etiqueta da Manu na barraca",
+    foto: "foto-16",
+    alt: "Maçãs do amor vermelhas e brilhantes, embaladas em celofane",
   },
   {
     id: "pote",
     nome: "Doces no pote",
-    foto: "foto-04",
-    alt: "Potes de doces com a etiqueta amarela da Manu Doces Gourmet",
+    foto: "foto-17",
+    alt: "Pote de docinhos sortidos com a etiqueta da Manu, sobre palha e girassol",
+  },
+  {
+    id: "caixas",
+    nome: "Caixas de doces",
+    foto: "foto-18",
+    alt: "Caixa com vários potes de doces da Manu, palha e girassóis",
   },
 ];
 
 // Barraca intercalada com os doces típicos de festa (morango, maçã do amor, amendoim):
 // variedade, e a faixa fica sempre mais larga que a tela para ter para onde andar.
-export const FOTOS_FESTAS = ["foto-08", "foto-12", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"];
+export const FOTOS_FESTAS = ["foto-08", "foto-19", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"];
 
 export const TITULOS_FESTAS: Record<string, string> = {
   "foto-08": "Cardápio de festa junina",
-  "foto-12": "Morango com chocolate",
+  "foto-19": "Doce de coco no pote",
   "foto-05": "Docinhos no coração",
   "foto-01": "A barraca no arraial",
   "foto-02": "Maçã do amor",
@@ -62,7 +62,7 @@ export const ALT_FOTOS_FESTAS: Record<string, string> = {
   "foto-03": "Estante de madeira com girassóis, doces embalados e o cardápio da Manu",
   "foto-05": "Docinhos de chocolate numa cestinha em formato de coração",
   "foto-11": "Barraca da Manu com espetinhos de morango e maçãs do amor na frente",
-  "foto-12": "Espetinhos de morango cobertos de chocolate",
+  "foto-19": "Pote de doce de coco com a etiqueta da Manu, sobre palha",
   "foto-02": "Maçãs do amor e potes de doces com a etiqueta da Manu na barraca",
   "foto-14": "Docinhos de amendoim em forminhas brancas",
 };

@@ -8,9 +8,9 @@ describe("conteúdo do site", () => {
       "foto-13",
       "foto-09",
       "foto-14",
-      "foto-12",
-      "foto-02",
-      "foto-04",
+      "foto-16",
+      "foto-17",
+      "foto-18",
     ]);
   });
 
@@ -25,6 +25,10 @@ describe("conteúdo do site", () => {
     expect(PASSOS[2].texto).toContain("retirada");
   });
 
+  it("não usa a foto dos morangos no palito (a Manu não gosta)", () => {
+    expect([...DOCES.map((d) => d.foto), ...FOTOS_FESTAS]).not.toContain("foto-12");
+  });
+
   it("usa o slogan exato da marca", () => {
     expect(SLOGAN).toBe("Doces que aquecem o coração");
   });
@@ -34,6 +38,6 @@ describe("conteúdo do site", () => {
   });
 
   it("usa as fotos da barraca na seção de festas", () => {
-    expect(FOTOS_FESTAS).toEqual(["foto-08", "foto-12", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"]);
+    expect(FOTOS_FESTAS).toEqual(["foto-08", "foto-19", "foto-05", "foto-01", "foto-02", "foto-14", "foto-03"]);
   });
 });

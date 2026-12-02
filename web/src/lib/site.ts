@@ -4,4 +4,4 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3
 export const TITULO_SITE = "Doces Gourmet em Brasília | Manu Doces Gourmet";
 
 export const DESCRICAO_SITE =
-  "Brigadeiros, beijinhos, morango com chocolate e doces para festa feitos à mão em Brasília. Encomende pelo WhatsApp, com entrega ou retirada.";
+  "Brigadeiros, beijinhos, maçã do amor e doces para festa feitos à mão em Brasília. Encomende pelo WhatsApp, com entrega ou retirada.";

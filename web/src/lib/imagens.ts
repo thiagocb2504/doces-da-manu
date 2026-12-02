@@ -15,6 +15,10 @@ const PROPORCAO: Record<string, number> = {
   "foto-10": 16 / 9,
   "foto-14": 16 / 9,
   "foto-15": 16 / 9,
+  "foto-16": 1600 / 1229,
+  "foto-17": 1066 / 1600,
+  "foto-18": 1066 / 1600,
+  "foto-19": 1066 / 1600,
 };
 
 /** Largura e altura da versão de 800 px, para o navegador reservar o espaço antes de a foto chegar. */

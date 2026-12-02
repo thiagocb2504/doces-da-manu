@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { LARGURAS, srcSet } from "./imagens";
 
-const FOTOS = Array.from({ length: 15 }, (_, i) => `foto-${String(i + 1).padStart(2, "0")}`);
+const FOTOS = Array.from({ length: 19 }, (_, i) => `foto-${String(i + 1).padStart(2, "0")}`);
 const LIMITE_BYTES = 180 * 1024;
 
 describe("srcSet", () => {

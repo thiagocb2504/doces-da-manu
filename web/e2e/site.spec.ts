@@ -89,9 +89,9 @@ test.describe("doces e festas", () => {
       "Brigadeiro",
       "Beijinho",
       "Brigadeiro de amendoim",
-      "Morango com chocolate",
       "Maçã do amor",
       "Doces no pote",
+      "Caixas de doces",
     ]);
     await expect(page.locator("#doces")).not.toContainText("R$");
   });
