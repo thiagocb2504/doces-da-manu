@@ -9,9 +9,19 @@ describe("conteúdo do site", () => {
       "foto-09",
       "foto-14",
       "foto-16",
-      "foto-17",
+      "foto-20",
       "foto-18",
     ]);
+  });
+
+  it("o cartão 04 é o Morango do amor (é o que aparece na foto)", () => {
+    expect(DOCES[3]).toMatchObject({ id: "morango-do-amor", nome: "Morango do amor" });
+    expect(DOCES[3].alt).toMatch(/morango/i);
+  });
+
+  it("o cartão 05 mostra o bolo de tapioca na caixinha da Manu", () => {
+    expect(DOCES[4].foto).toBe("foto-20");
+    expect(DOCES[4].alt).toMatch(/bolo de tapioca/i);
   });
 
   it("não mostra nenhum preço", () => {

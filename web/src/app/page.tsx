@@ -10,7 +10,9 @@ import { QuemFaz } from "@/components/secoes/QuemFaz";
 export default function Home() {
   return (
     <>
-      <main>
+      {/* As peças giradas em 3D crescem um pouco para os lados: o clip corta a sobra sem virar
+          área de rolagem (a pilha de cartões continua presa na tela) */}
+      <main className="overflow-x-clip">
         <Abertura />
         <QuemFaz />
         <FestasEventos />

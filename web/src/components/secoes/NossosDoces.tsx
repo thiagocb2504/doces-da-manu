@@ -1,5 +1,7 @@
 import { Imagem } from "@/components/Imagem";
 import ScrollStack, { ScrollStackItem } from "@/components/ScrollStack";
+import { Profundidade } from "@/components/Profundidade";
+import { Peca3D } from "@/components/Peca3D";
 import { Titulo } from "@/components/Titulo";
 import { DOCES, TEXTOS } from "@/lib/conteudo";
 
@@ -17,10 +19,25 @@ export function NossosDoces() {
           <h2 className="titulo-secao lg:col-span-7">
             <Titulo texto={TEXTOS.doces.titulo} />
           </h2>
-          <p className="max-w-sm text-lg lg:col-span-4 lg:col-start-9 lg:pt-3">{TEXTOS.doces.texto}</p>
+          <p className="max-w-sm text-lg lg:col-span-4 lg:col-start-9 lg:pt-3">
+            <Profundidade como="span" eixo="texto" className="block">
+              {TEXTOS.doces.texto}
+            </Profundidade>
+          </p>
         </div>
 
-        <div className="pilha-doces mx-auto mt-16 max-w-4xl">
+        <div className="pilha-doces relative mx-auto mt-16 max-w-4xl">
+          {/* o doce 3D do cartão do topo: no canto do cartão no celular, ao lado da pilha no computador grande */}
+          <div className="pointer-events-none absolute inset-y-0 left-2 z-20 xl:-right-64 xl:left-auto">
+            <div className="sticky top-[13svh]">
+              <Peca3D
+                cena="doce-da-vez"
+                opcoes={{ cartoes: "#doces .scroll-stack-card" }}
+                data-doce-da-vez
+                className="size-24 sm:size-28 xl:size-56"
+              />
+            </div>
+          </div>
           <ScrollStack
             useWindowScroll
             smoothScroll={false}
@@ -30,6 +47,8 @@ export function NossosDoces() {
             itemScale={0.04}
             baseScale={0.86}
             dimAmount={0.16}
+            // o cartão coberto deita para trás (topo longe), como se afundasse na pilha
+            tiltAmount={-5}
             holdDistance={160}
           >
             {DOCES.map((doce, i) => (

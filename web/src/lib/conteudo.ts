@@ -22,16 +22,16 @@ export const DOCES: Doce[] = [
     alt: "Docinhos cobertos de amendoim picado em forminhas brancas",
   },
   {
-    id: "maca-do-amor",
-    nome: "Maçã do amor",
+    id: "morango-do-amor",
+    nome: "Morango do amor",
     foto: "foto-16",
-    alt: "Maçãs do amor vermelhas e brilhantes, embaladas em celofane",
+    alt: "Morangos do amor cobertos de calda vermelha e brilhante, embalados em celofane",
   },
   {
     id: "pote",
     nome: "Doces no pote",
-    foto: "foto-17",
-    alt: "Pote de docinhos sortidos com a etiqueta da Manu, sobre palha e girassol",
+    foto: "foto-20",
+    alt: "Bolo de tapioca na caixinha transparente com a etiqueta da Manu, sobre palha e girassol",
   },
   {
     id: "caixas",

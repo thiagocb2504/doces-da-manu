@@ -17,6 +17,7 @@ const PROPORCAO: Record<string, number> = {
   "foto-15": 16 / 9,
   "foto-16": 1600 / 1229,
   "foto-17": 1066 / 1600,
+  "foto-20": 1066 / 1600,
   "foto-18": 1066 / 1600,
   "foto-19": 1066 / 1600,
 };

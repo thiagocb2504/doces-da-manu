@@ -89,7 +89,7 @@ test.describe("doces e festas", () => {
       "Brigadeiro",
       "Beijinho",
       "Brigadeiro de amendoim",
-      "Maçã do amor",
+      "Morango do amor",
       "Doces no pote",
       "Caixas de doces",
     ]);
@@ -426,57 +426,140 @@ test.describe("carrossel de festas em esteira", () => {
   });
 });
 
-test.describe("slogan com gradiente nas cores da logo", () => {
-  const coresDoGradiente = (page: import("@playwright/test").Page) =>
-    page.evaluate(() => {
-      const el = document.querySelector("#abertura h1 .gradient-text__content");
-      return el ? getComputedStyle(el).backgroundImage : "";
-    });
+test.describe("calda de chocolate nos títulos", () => {
+  const TITULOS = ["#abertura h1", "#quem-faz h2", "#festas h2", "#doces h2", "#como-encomendar h2", "#final h2"];
 
-  test("no computador o slogan usa chocolate, caramelo e mel escuro", async ({ page }) => {
+  test("todo título tem calda com aria-hidden e o texto continua no HTML", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page.locator("#abertura h1")).toContainText("Doces que aquecem o coração");
-    await expect.poll(() => coresDoGradiente(page)).toContain("rgb(86, 61, 44)"); // chocolate
-    const img = await coresDoGradiente(page);
-    expect(img).toContain("rgb(139, 103, 76)"); // caramelo
-    expect(img).toContain("rgb(181, 131, 15)"); // mel escuro, legível no creme
-    expect(img).not.toContain("rgb(249, 197, 39)"); // mel puro some no creme
+    for (const sel of TITULOS) {
+      const calda = page.locator(`${sel} [data-calda]`);
+      await expect(calda, sel).toHaveAttribute("aria-hidden", "true");
+      await page.locator(sel).scrollIntoViewIfNeeded();
+      await expect(calda, sel).toHaveAttribute("data-pronto", "1", { timeout: 8000 });
+    }
+    await expect(page.locator("#doces h2")).toHaveText("Nossos doces");
   });
 
-  test("no celular, sobre o vídeo escuro, usa mel e creme", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await expect.poll(() => coresDoGradiente(page)).toContain("rgb(249, 197, 39)"); // mel
-    const img = await coresDoGradiente(page);
-    expect(img).toContain("rgb(246, 246, 246)"); // creme
-    expect(img).not.toContain("rgb(86, 61, 44)"); // chocolate some no escuro
-  });
-
-  test("todo título de seção usa o gradiente com as cores certas para o fundo", async ({ page }) => {
+  test("a letra usa cor sólida: caramelo e mel no claro, creme e mel no escuro", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    for (const id of ["#quem-faz", "#festas", "#doces", "#como-encomendar", "#final"]) {
-      await page.locator(id).scrollIntoViewIfNeeded();
-      const img = await page
-        .locator(`${id} h2 .gradient-text__content`)
-        .evaluate((el) => getComputedStyle(el).backgroundImage);
-      if (id === "#final") {
-        expect(img, id).toContain("rgb(249, 197, 39)"); // mel, no fundo chocolate
-        expect(img, id).not.toContain("rgb(86, 61, 44)");
-      } else {
-        expect(img, id).toContain("rgb(86, 61, 44)"); // chocolate, nos fundos claros
-        expect(img, id).not.toContain("rgb(249, 197, 39)");
-      }
+    const cor = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).color);
+    expect(await cor("#doces h2 .titulo-doce")).toBe("rgb(139, 103, 76)");
+    expect(await cor("#doces h2 .titulo-doce em")).toBe("rgb(181, 131, 15)");
+    expect(await cor("#final h2 .titulo-doce")).toBe("rgb(246, 246, 246)");
+    expect(await cor("#final h2 .titulo-doce em")).toBe("rgb(249, 197, 39)");
+  });
+
+  test("o título vira chocolate: o texto do HTML some quando o chocolate termina de encher", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const titulo = page.locator("#doces h2 .titulo-doce");
+    await page.locator("#doces h2").scrollIntoViewIfNeeded();
+    await expect(titulo.locator("[data-calda]")).toHaveAttribute("data-escorrido", "1", { timeout: 8000 });
+    const cores = await titulo.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el.querySelector("em")!).color]);
+    expect(cores).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+    await expect(page.locator("#doces h2")).toHaveText("Nossos doces"); // continua texto de verdade
+  });
+
+  test("os títulos se levantam em 3D e os parágrafos inclinam ao rolar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const inclinacao = (sel: string) =>
+      page.evaluate((s) => {
+        const el = document.querySelector(s)!.closest("[data-profundidade]")!;
+        return new DOMMatrix(getComputedStyle(el).transform).m23;
+      }, sel);
+    for (const sel of ["#festas h2 .titulo-doce", "#doces p [data-profundidade]"]) {
+      await page.evaluate((s) => {
+        const el = document.querySelector(s)!;
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 30);
+      }, sel);
+      await page.waitForTimeout(400);
+      expect(Math.abs(await inclinacao(sel)), sel).toBeGreaterThan(0.05);
     }
   });
 
-  test("o gradiente se move sozinho", async ({ page }) => {
+  test("sem pingos: o desenho de chocolate não passa da base do título", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const a = await coresDoGradiente(page);
-    await page.waitForTimeout(700);
-    expect(await coresDoGradiente(page)).not.toBe(a);
+    const titulo = page.locator("#doces h2 .titulo-doce");
+    await page.locator("#doces h2").scrollIntoViewIfNeeded();
+    await expect(titulo.locator("[data-calda]")).toHaveAttribute("data-pronto", "1", { timeout: 8000 });
+    const r = await titulo.evaluate((el) => {
+      const em = parseFloat(getComputedStyle(el).fontSize);
+      return { sobra: el.querySelector("canvas")!.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom, em };
+    });
+    expect(r.sobra).toBeLessThanOrEqual(0.15 * r.em); // só a sombra macia
+  });
+
+  test("a calda escorre ao aparecer", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const calda = page.locator("#doces h2 [data-calda]");
+    await page.locator("#doces h2").scrollIntoViewIfNeeded();
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 8000 });
+    expect(await calda.getAttribute("data-escorrido")).toBeNull();
+    // ~1,2 s num aparelho comum; folga para a máquina de testes carregada (quadros lentos)
+    await expect(calda).toHaveAttribute("data-escorrido", "1", { timeout: 5000 });
+  });
+
+  test("com movimento reduzido o chocolate já vem cheio", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const calda = page.locator("#doces h2 [data-calda]");
+    await page.locator("#doces h2").scrollIntoViewIfNeeded();
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 8000 });
+    expect(await calda.getAttribute("data-escorrido")).toBe("1");
+  });
+
+  test("a calda do topo só monta depois de a página carregar", async ({ page }) => {
+    // a foto da abertura demora: a página só termina de carregar depois dela
+    await page.route("**/img/foto-06*", async (rota) => {
+      await new Promise((r) => setTimeout(r, 3000));
+      await rota.continue();
+    });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(1500);
+    const calda = page.locator("#abertura [data-calda]");
+    expect(await calda.getAttribute("data-pronto")).toBeNull();
+    await page.waitForLoadState("load");
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 5000 });
+  });
+
+  test("nunca há mais de 3 caldas vivas ao mesmo tempo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const fim = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < fim; y += 400) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(300);
+      expect(await page.locator("[data-calda] canvas").count()).toBeLessThanOrEqual(3);
+    }
+  });
+
+  test("o título do topo troca para a calda do fundo escuro sem duplicar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const calda = page.locator("#abertura h1 [data-calda]");
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 5000 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("#abertura h1 .titulo-doce")).toHaveAttribute("data-fundo", "escuro");
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 5000 });
+    await expect(page.locator("#abertura h1 [data-calda] canvas")).toHaveCount(1);
+  });
+
+  test("a máscara da calda é refeita quando a quebra de linha muda", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const calda = page.locator("#doces h2 [data-calda]");
+    await page.locator("#doces h2").scrollIntoViewIfNeeded();
+    await expect(calda).toHaveAttribute("data-pronto", "1", { timeout: 8000 });
+    const antes = await calda.getAttribute("data-versao");
+    await page.setViewportSize({ width: 700, height: 900 });
+    await expect.poll(() => calda.getAttribute("data-versao")).not.toBe(antes);
   });
 });
 
@@ -513,6 +596,8 @@ test.describe("direção visual: títulos e vídeos", () => {
     await page.goto("/");
     const logo = page.locator("#abertura header img[alt*='Logo']");
     await expect(logo).toBeVisible();
+    // mede parada: a entrada da logo gira e cresce um pouco no meio do caminho
+    await logo.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const altura = await logo.evaluate((el) => el.getBoundingClientRect().height);
     expect(altura).toBeLessThanOrEqual(64);
   });
@@ -555,7 +640,7 @@ test.describe("celular: ajustes de responsividade", () => {
     await page.waitForTimeout(2300);
     const r = await page.evaluate(() => ({
       abelha: document.querySelector("#abertura h1 img")!.getBoundingClientRect().bottom,
-      texto: document.querySelector("#abertura h1 .gradient-text")!.getBoundingClientRect().top,
+      texto: document.querySelector("#abertura h1 .titulo-doce")!.getBoundingClientRect().top,
     }));
     expect(r.abelha).toBeLessThanOrEqual(r.texto + 2);
   });
@@ -615,4 +700,218 @@ test("quem faz mostra a foto da Manu", async ({ page }) => {
   await page.goto("/");
   await page.locator("#quem-faz").scrollIntoViewIfNeeded();
   await expect(page.locator("#quem-faz img[alt*='Manu']")).toBeVisible();
+});
+
+test.describe("efeitos 3D e de rolagem", () => {
+  /** Rola até o topo do elemento ficar `dist` px acima do fim da tela (entrando por baixo). */
+  async function entrando(page: import("@playwright/test").Page, seletor: string, dist = 60) {
+    await page.evaluate(
+      ([s, d]) => {
+        const el = document.querySelector(s as string)!;
+        const topo = el.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, topo - window.innerHeight + (d as number));
+      },
+      [seletor, dist],
+    );
+    await page.waitForTimeout(400);
+  }
+
+  async function noMeio(page: import("@playwright/test").Page, seletor: string) {
+    await page.evaluate((s) => {
+      const el = document.querySelector(s)!;
+      const r = el.getBoundingClientRect();
+      window.scrollTo(0, r.top + window.scrollY + r.height / 2 - window.innerHeight / 2);
+    }, seletor);
+    await page.waitForTimeout(400);
+  }
+
+  const matriz = (page: import("@playwright/test").Page, seletor: string) =>
+    page.evaluate((s) => {
+      const t = getComputedStyle(document.querySelector(s)!).transform;
+      const m = new DOMMatrix(t === "none" ? undefined : t);
+      return { m13: m.m13, m23: m.m23 };
+    }, seletor);
+
+  test("a foto da Manu entra girada em 3D e fica reta no meio da tela", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const foto = "#quem-faz [data-profundidade]";
+    await entrando(page, foto);
+    expect(Math.abs((await matriz(page, foto)).m13)).toBeGreaterThan(0.05);
+    await noMeio(page, foto);
+    expect(Math.abs((await matriz(page, foto)).m13)).toBeLessThan(0.01);
+  });
+
+  test("a esteira das festas entra deitada, como uma mesa", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const esteira = "#festas [data-profundidade]";
+    await entrando(page, esteira, 40);
+    expect(Math.abs((await matriz(page, esteira)).m23)).toBeGreaterThan(0.05);
+  });
+
+  test("a foto inclina na direção do mouse", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const foto = "#quem-faz [data-inclina]";
+    await noMeio(page, foto);
+    const caixa = (await page.locator(foto).boundingBox())!;
+    await page.mouse.move(caixa.x + caixa.width * 0.1, caixa.y + caixa.height * 0.1);
+    await page.mouse.move(caixa.x + caixa.width * 0.12, caixa.y + caixa.height * 0.12);
+    await page.waitForTimeout(600);
+    const m = await matriz(page, foto);
+    expect(Math.abs(m.m13) + Math.abs(m.m23)).toBeGreaterThan(0.03);
+  });
+
+  test("com movimento reduzido, as fotos não giram", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const foto = "#quem-faz [data-profundidade]";
+    await entrando(page, foto);
+    expect(Math.abs((await matriz(page, foto)).m13)).toBeLessThan(0.001);
+  });
+
+  test("os cartões cobertos na pilha deitam para trás em 3D", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const segundo = document.querySelectorAll("#doces .scroll-stack-card")[1] as HTMLElement;
+      window.scrollTo(0, segundo.getBoundingClientRect().top + window.scrollY - 140);
+    });
+    await page.waitForTimeout(400);
+    const m23 = await page.evaluate(() => {
+      const a = document.querySelector("#doces .scroll-stack-card") as HTMLElement;
+      return new DOMMatrix(getComputedStyle(a).transform).m23;
+    });
+    expect(Math.abs(m23)).toBeGreaterThan(0.01);
+  });
+
+});
+
+test.describe("peças 3D dos doces", () => {
+  const pronta = (page: import("@playwright/test").Page, sel: string) =>
+    expect(page.locator(sel)).toHaveAttribute("data-pronto", "1", { timeout: 10000 });
+
+  test("toda peça 3D é enfeite: escondida dos leitores de tela e sem pegar cliques (menos a de girar)", async ({ page }) => {
+    await page.goto("/");
+    const pecas = page.locator("[data-peca3d]");
+    expect(await pecas.count()).toBeGreaterThanOrEqual(5);
+    for (const p of await pecas.all()) {
+      await expect(p).toHaveAttribute("aria-hidden", "true");
+      if ((await p.getAttribute("data-peca3d")) !== "brigadeiro-arrastavel")
+        expect(await p.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    }
+  });
+
+  test("em Nossos doces fica só o doce que acompanha os cartões (sem o brigadeiro do topo)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#doces [data-peca3d]")).toHaveCount(1);
+    await expect(page.locator("#doces [data-doce-da-vez]")).toHaveCount(1);
+  });
+
+  test("o doce 3D de Nossos doces acompanha o cartão do topo da pilha", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const doce = page.locator("#doces [data-doce-da-vez]");
+    const ate = async (i: number) => {
+      await page.evaluate((n) => {
+        const c = document.querySelectorAll("#doces .scroll-stack-card")[n] as HTMLElement;
+        window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 140);
+      }, i);
+      await page.waitForTimeout(500);
+    };
+    await ate(0);
+    await pronta(page, "#doces [data-doce-da-vez]");
+    await expect(doce).toHaveAttribute("data-doce", "brigadeiro");
+    await ate(1);
+    await expect(doce).toHaveAttribute("data-doce", "beijinho");
+    await ate(2);
+    await expect(doce).toHaveAttribute("data-doce", "amendoim");
+    await ate(3);
+    await expect(doce).toHaveAttribute("data-doce", "morango-do-amor");
+  });
+
+  test("a maçã do amor 3D aparece em Festas", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('#festas [data-peca3d="maca"]:visible').scrollIntoViewIfNeeded();
+    await pronta(page, '#festas [data-peca3d="maca"]:visible');
+    await expect(page.locator('#festas [data-peca3d="maca"]:visible canvas')).toBeVisible();
+  });
+
+  test("a caixa de doces abre conforme a página rola por Como encomendar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const caixa = page.locator('#como-encomendar [data-peca3d="caixa"]');
+    await page.evaluate(() => {
+      const el = document.querySelector('#como-encomendar [data-peca3d="caixa"]')!;
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 20);
+    });
+    await pronta(page, '#como-encomendar [data-peca3d="caixa"]');
+    await page.waitForTimeout(400);
+    const fechada = Number(await caixa.getAttribute("data-tampa"));
+    await page.evaluate(() => {
+      const el = document.querySelector('#como-encomendar [data-peca3d="caixa"]')!;
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3);
+    });
+    await expect.poll(async () => Number(await caixa.getAttribute("data-tampa"))).toBeGreaterThan(fechada + 0.8);
+  });
+
+  test("o brigadeiro do Final gira quando arrastado e não trava a rolagem no celular", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const sel = '#final [data-peca3d="brigadeiro-arrastavel"]';
+    await page.locator(sel).scrollIntoViewIfNeeded();
+    await pronta(page, sel);
+    expect(await page.locator(sel).evaluate((e) => getComputedStyle(e).touchAction)).toBe("pan-y");
+    const giro = async () => Number(await page.locator(sel).getAttribute("data-giro"));
+    const antes = await giro();
+    const b = (await page.locator(sel).boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.9, b.y + b.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+    expect(Math.abs((await giro()) - antes)).toBeGreaterThan(1);
+  });
+
+  test("granulado cai atrás do conteúdo de Quem faz", async ({ page }) => {
+    await page.goto("/");
+    const sel = '#quem-faz [data-peca3d="granulado"]';
+    await page.locator("#quem-faz").scrollIntoViewIfNeeded();
+    await pronta(page, sel);
+    const queda = async () => Number(await page.locator(sel).getAttribute("data-queda"));
+    const a = await queda();
+    await page.waitForTimeout(600);
+    expect(await queda()).not.toBe(a);
+    // fica atrás: o texto continua clicável/selecionável por cima
+    const noTopo = await page.evaluate(() => {
+      const p = document.querySelector("#quem-faz p")!.getBoundingClientRect();
+      const el = document.elementFromPoint(p.left + 5, p.top + p.height / 2);
+      return !!el?.closest("p");
+    });
+    expect(noTopo).toBe(true);
+  });
+
+  test("com movimento reduzido, o granulado fica parado", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const sel = '#quem-faz [data-peca3d="granulado"]';
+    await page.locator("#quem-faz").scrollIntoViewIfNeeded();
+    await pronta(page, sel);
+    const a = await page.locator(sel).getAttribute("data-queda");
+    await page.waitForTimeout(600);
+    expect(await page.locator(sel).getAttribute("data-queda")).toBe(a);
+  });
+
+  test("nunca há muitos desenhos 3D vivos ao mesmo tempo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const fim = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < fim; y += 500) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(300);
+      expect(await page.locator("canvas").count(), `em y=${y}`).toBeLessThanOrEqual(6);
+    }
+  });
 });

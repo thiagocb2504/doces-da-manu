@@ -14,4 +14,6 @@ export const springs = {
   snappy: { type: "spring", stiffness: 300, damping: 30 },
   gentle: { type: "spring", stiffness: 120, damping: 14 },
   bouncy: { type: "spring", stiffness: 400, damping: 10 },
+  /** segue o mouse sem tremer (inclinação 3D das fotos) */
+  macio: { stiffness: 160, damping: 22, mass: 0.6 },
 } as const;

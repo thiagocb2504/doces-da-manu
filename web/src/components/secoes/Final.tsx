@@ -4,6 +4,9 @@ import { motion, useAnimation } from "motion/react";
 import { type RefObject, useEffect, useRef } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
+import { Inclina } from "@/components/Inclina";
+import { Profundidade } from "@/components/Profundidade";
+import { Peca3D } from "@/components/Peca3D";
 import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { TEXTOS } from "@/lib/conteudo";
@@ -17,7 +20,12 @@ function usePulso() {
     const pulsar = () =>
       controles.start({
         scale: [1, motionTokens.scale.pop, 1],
-        transition: { duration: 2.4, repeat: Infinity, repeatDelay: 1.2, ease: "easeInOut" },
+        transition: {
+          duration: 2.4,
+          repeat: Infinity,
+          repeatDelay: 1.2,
+          ease: "easeInOut",
+        },
       });
     const aoMudarVisibilidade = () => {
       if (document.visibilityState === "hidden") controles.stop();
@@ -37,7 +45,8 @@ function usePulso() {
 function useVideoPerto(video: RefObject<HTMLVideoElement | null>) {
   useEffect(() => {
     const el = video.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const observador = new IntersectionObserver(
       ([entrada]) => {
         if (entrada.isIntersecting) void el.play().catch(() => {});
@@ -66,10 +75,12 @@ export function Final({ ano }: { ano: number }) {
           <h2 className="titulo-secao text-[3rem] sm:text-6xl lg:text-[5.5rem]">
             <Titulo texto={TEXTOS.final.titulo} fundo="escuro" />
           </h2>
-          <p className="mt-8 max-w-md text-lg">{TEXTOS.final.texto}</p>
+          <p className="mt-8 max-w-md text-lg"><Profundidade como="span" eixo="texto" className="block">{TEXTOS.final.texto}</Profundidade></p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <motion.div animate={pulso} className="origin-center">
-              <BotaoWhatsApp variante="principal">{TEXTOS.final.botao}</BotaoWhatsApp>
+              <BotaoWhatsApp variante="principal">
+                {TEXTOS.final.botao}
+              </BotaoWhatsApp>
             </motion.div>
             {/* Par do botão principal: mesmo formato, altura e pulso, só contorno */}
             <motion.div animate={pulso} className="origin-center">
@@ -79,29 +90,41 @@ export function Final({ ano }: { ano: number }) {
                 rel="noopener noreferrer"
                 className="botao-contorno min-h-12 gap-2.5 px-6 text-base"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="currentColor">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="size-5"
+                  fill="currentColor"
+                >
                   <path d={siInstagram.path} />
                 </svg>
                 <span>{TEXTOS.final.instagram}</span>
               </a>
             </motion.div>
+            {/* brigadeiro para girar com o dedo ou o mouse */}
+            <Peca3D cena="brigadeiro-arrastavel" reserva="foto-13" className="size-28 sm:size-32" />
           </div>
         </div>
 
         {/* Vídeo vertical da mesa de doces, numa moldura do tamanho dele (nítido, como um Reels) */}
-        <div className="mx-auto aspect-[9/16] w-full max-w-xs overflow-hidden rounded-[2rem] bg-chocolate-claro lg:col-span-4 lg:col-start-9 lg:max-w-none motion-reduce:hidden">
-          <video
-            ref={video}
-            aria-hidden="true"
-            className="size-full object-cover"
-            muted
-            loop
-            playsInline
-            preload="none"
-          >
-            <source src={caminho("/video/mesa.mp4")} type="video/mp4" />
-          </video>
-        </div>
+        <Profundidade
+          lado="direita"
+          className="mx-auto w-full max-w-xs lg:col-span-4 lg:col-start-9 lg:max-w-none motion-reduce:hidden"
+        >
+          <Inclina className="aspect-[9/16] overflow-hidden rounded-[2rem] bg-chocolate-claro">
+            <video
+              ref={video}
+              aria-hidden="true"
+              className="size-full object-cover"
+              muted
+              loop
+              playsInline
+              preload="none"
+            >
+              <source src={caminho("/video/mesa.mp4")} type="video/mp4" />
+            </video>
+          </Inclina>
+        </Profundidade>
       </div>
 
       <footer className="wrap">

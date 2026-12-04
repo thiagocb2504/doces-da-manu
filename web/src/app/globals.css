@@ -279,3 +279,37 @@
     box-shadow: none;
   }
 }
+
+/* Títulos com calda de chocolate (Titulo.tsx): letra em cor sólida; a calda é desenhada por cima.
+   Fora de @layer para valer sobre .titulo-secao em e as cores do slogan. */
+.titulo-doce {
+  color: #8b674c;
+}
+.titulo-doce em {
+  color: #b5830f;
+  font-style: italic;
+}
+.titulo-doce[data-fundo="escuro"] {
+  color: var(--color-creme);
+}
+.titulo-doce[data-fundo="escuro"] em {
+  color: var(--color-mel);
+}
+/* Enquanto o chocolate enche, a letra do HTML vira um fantasma; cheio, ela some de vez (continua texto
+   de verdade para o Google, para o leitor de tela e para selecionar). Sem WebGL, nada disso acontece. */
+.titulo-doce:has(> [data-calda][data-pronto]) {
+  color: rgb(139 103 76 / 0.2);
+}
+.titulo-doce:has(> [data-calda][data-pronto]) em {
+  color: rgb(181 131 15 / 0.2);
+}
+.titulo-doce[data-fundo="escuro"]:has(> [data-calda][data-pronto]) {
+  color: rgb(246 246 246 / 0.2);
+}
+.titulo-doce[data-fundo="escuro"]:has(> [data-calda][data-pronto]) em {
+  color: rgb(249 197 39 / 0.2);
+}
+.titulo-doce:has(> [data-calda][data-escorrido]),
+.titulo-doce:has(> [data-calda][data-escorrido]) em {
+  color: transparent;
+}
