@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import { Caveat, Figtree, Fraunces } from "next/font/google";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
 import { Provedores } from "@/components/Provedores";
 import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
@@ -17,6 +17,14 @@ const fraunces = Fraunces({
 const figtree = Figtree({
   variable: "--font-figtree",
   subsets: ["latin"],
+});
+
+// Letra de mão só na anotação da maçã (Festas): sem pré-carregar, não pesa na primeira tela.
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: "600",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +50,7 @@ export const viewport: Viewport = { themeColor: "#563d2c" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" data-type="product" className={`${fraunces.variable} ${figtree.variable}`}>
+    <html lang="pt-BR" data-type="product" className={`${fraunces.variable} ${figtree.variable} ${caveat.variable}`}>
       <body>
         {/* Sem JavaScript as animações não rodam: mostra tudo o que entraria animado */}
         <noscript>

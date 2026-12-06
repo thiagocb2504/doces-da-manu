@@ -15,6 +15,7 @@
 
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-mao: var(--font-caveat), "Comic Sans MS", cursive;
 
   --ease-doce: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -213,6 +214,78 @@
 @keyframes bater-asas {
   to {
     transform: scaleX(0.9);
+  }
+}
+/* bandeirinhas do varal de Festas: cada uma balança presa pela ponta de cima */
+.bandeirinha {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: bandeirinha 2.8s ease-in-out infinite alternate;
+}
+@keyframes bandeirinha {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bandeirinha {
+    animation: none;
+  }
+}
+
+/* abelhas de dentro da seção Festas (o fundo dela cobre as do fundo da página) */
+.abelhas-festa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .abelhas-festa {
+    display: none;
+  }
+}
+
+/* desvio do mouse: camada de dentro, mexida pelo JS; o caminho continua na de fora */
+.abelha-reacao {
+  will-change: transform;
+}
+/* a abelha que vem pousar num doce passa para a frente do conteúdo */
+.abelhas-frente {
+  z-index: 40;
+}
+.abelha-pousadora {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+.abelha-pousadora img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: bater-asas 0.16s ease-in-out infinite alternate;
+}
+/* pousada: asas quietas, com uma batidinha de vez em quando */
+.abelha-pousadora[data-estado="pousada"] img {
+  animation: asas-pousada 2.6s ease-in-out infinite;
+}
+@keyframes asas-pousada {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  82%,
+  90% {
+    transform: scaleX(0.88);
+  }
+  86%,
+  94% {
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

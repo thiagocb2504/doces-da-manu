@@ -96,7 +96,7 @@ export function CaixaAbrindo({ className = "" }: { className?: string }) {
   const visual =
     "size-full object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_at_50%_55%,black_55%,transparent_90%)]";
   return (
-    <div ref={caixa} aria-hidden="true" data-caixa-abrindo className={`aspect-video ${className}`}>
+    <div ref={caixa} aria-hidden="true" data-caixa-abrindo data-pouso="0.5 0.3" className={`aspect-video ${className}`}>
       <canvas ref={tela} width={LARGURA} height={ALTURA} hidden className={visual} />
       {/* eslint-disable-next-line @next/next/no-img-element -- export estático; some quando o canvas desenha */}
       <img

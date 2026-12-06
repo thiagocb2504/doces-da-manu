@@ -29,7 +29,7 @@ export const DOCES: Doce[] = [
   },
   {
     id: "pote",
-    nome: "Doces no pote",
+    nome: "Bolos no pote",
     foto: "foto-20",
     alt: "Bolo de tapioca na caixinha transparente com a etiqueta da Manu, sobre palha e girassol",
   },

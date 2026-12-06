@@ -90,7 +90,7 @@ test.describe("doces e festas", () => {
       "Beijinho",
       "Brigadeiro de amendoim",
       "Morango do amor",
-      "Doces no pote",
+      "Bolos no pote",
       "Caixas de doces",
     ]);
     await expect(page.locator("#doces")).not.toContainText("R$");
@@ -310,6 +310,68 @@ test.describe("abelhas voando no fundo", () => {
       conferidas++;
     });
     expect(conferidas).toBeGreaterThanOrEqual(4);
+  });
+
+  test("com o mouse perto, as abelhas desviam dele", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect
+      .poll(() => page.locator("[data-abelhas] .abelha-voo").first().evaluate((el) => el.getAnimations().length))
+      .toBeGreaterThan(0);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(500);
+    // vai com o mouse para cima de uma abelha que esteja na tela
+    const alvo = await page.locator("[data-abelhas] .abelha-voo").evaluateAll((els) => {
+      for (const e of els) {
+        const r = e.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (r.width && x > 150 && y > 150 && x < innerWidth - 150 && y < innerHeight - 150) return { x, y };
+      }
+      return null;
+    });
+    expect(alvo).not.toBeNull();
+    await page.mouse.move(alvo!.x, alvo!.y, { steps: 4 });
+    await page.waitForTimeout(450);
+    const maiorDesvio = await page.locator("[data-abelhas] .abelha-voo").evaluateAll((els) =>
+      Math.max(
+        ...els.map((e) => {
+          const fora = e.getBoundingClientRect();
+          const dentro = e.querySelector(".abelha-reacao")!.getBoundingClientRect();
+          return Math.hypot(
+            dentro.left + dentro.width / 2 - (fora.left + fora.width / 2),
+            dentro.top + dentro.height / 2 - (fora.top + fora.height / 2),
+          );
+        }),
+      ),
+    );
+    expect(maiorDesvio).toBeGreaterThan(30);
+  });
+
+  test("com o mouse parado, uma abelha pousa no doce e decola quando ele mexe", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const c = document.querySelector("#doces .scroll-stack-card") as HTMLElement;
+      window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 140);
+    });
+    await expect
+      .poll(() => page.locator("[data-abelhas] .abelha-voo").first().evaluate((el) => el.getAnimations().length))
+      .toBeGreaterThan(0);
+    await page.mouse.move(40, 860);
+    const pousadora = page.locator("[data-abelha-pouso]");
+    await expect(pousadora).toHaveAttribute("data-estado", "pousada", { timeout: 9000 });
+    const longe = await page.evaluate(() => {
+      const b = document.querySelector("[data-abelha-pouso]")!.getBoundingClientRect();
+      const d = document.querySelector("#doces [data-doce-da-vez]")!.getBoundingClientRect();
+      const px = d.left + d.width * 0.5;
+      const py = d.top + d.height * 0.2;
+      return Math.hypot(b.left + b.width / 2 - px, b.top + b.height / 2 - py);
+    });
+    expect(longe).toBeLessThan(60);
+    await page.mouse.move(80, 840);
+    await expect(pousadora).toHaveAttribute("data-estado", "voltando");
+    await expect(pousadora).toBeHidden({ timeout: 3000 });
   });
 
   test("no celular voam menos abelhas", async ({ page }) => {
@@ -796,7 +858,7 @@ test.describe("peças 3D dos doces", () => {
   test("toda peça 3D é enfeite: escondida dos leitores de tela e sem pegar cliques", async ({ page }) => {
     await page.goto("/");
     const pecas = page.locator("[data-peca3d]");
-    expect(await pecas.count()).toBeGreaterThanOrEqual(3);
+    expect(await pecas.count()).toBeGreaterThanOrEqual(1);
     for (const p of await pecas.all()) {
       await expect(p).toHaveAttribute("aria-hidden", "true");
       expect(await p.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
@@ -831,19 +893,70 @@ test.describe("peças 3D dos doces", () => {
     await expect(doce).toHaveAttribute("data-doce", "morango-do-amor");
   });
 
-  test("a maçã do amor de Festas é a foto da Manu, plana (sem deformar)", async ({ page }) => {
-    const carregadas: string[] = [];
-    page.on("response", (r) => {
-      if (r.ok() && r.url().includes("/img/3d/")) carregadas.push(r.url().split("/img/3d/")[1]);
-    });
+  test("Festas tem o varal de bandeirinhas com a maçã do amor pendurada e a anotação", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const sel = '#festas [data-peca3d="maca"]:visible';
-    await page.locator(sel).scrollIntoViewIfNeeded();
-    await pronta(page, sel);
-    await expect(page.locator(`${sel} canvas`)).toBeVisible();
-    await expect(page.locator(sel)).toHaveAttribute("data-foto", "1");
-    await expect.poll(() => carregadas).toContain("maca.webp");
-    expect(carregadas).not.toContain("maca-relevo.png");
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    const varal = page.locator("#festas [data-varal]");
+    await expect(varal).toHaveAttribute("aria-hidden", "true");
+    expect(await varal.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    expect(await varal.locator("[data-bandeirinha]").count()).toBeGreaterThanOrEqual(10);
+    await expect(varal.locator("[data-maca-pendurada] img")).toBeVisible();
+    await expect(varal.locator("[data-maca-pendurada] img")).toHaveAttribute("src", "/img/3d/maca.webp");
+    await expect(varal.locator("[data-anotacao]")).toContainText("a campeã da barraca");
+    await expect(page.locator('#festas [data-peca3d="maca"]')).toHaveCount(0);
+    // a maçã fica entre o título e o texto, sem cobrir nenhum dos dois
+    const r = await page.evaluate(() => {
+      const faixa = document.createRange();
+      faixa.selectNodeContents(document.querySelector("[data-festas-titulo]")!);
+      const titulo = faixa.getBoundingClientRect();
+      const texto = document.querySelector("[data-festas-texto]")!.getBoundingClientRect();
+      const maca = document.querySelector("[data-maca-pendurada] img")!.getBoundingClientRect();
+      return { fimTitulo: titulo.right, inicioTexto: texto.left, esq: maca.left, dir: maca.right };
+    });
+    expect(r.esq).toBeGreaterThanOrEqual(r.fimTitulo);
+    expect(r.dir).toBeLessThanOrEqual(r.inicioTexto);
+  });
+
+  test("a maçã do varal balança quando a página rola e depois para", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const s = document.querySelector("#festas")!;
+      window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 200);
+    });
+    const maca = page.locator("[data-maca-pendurada]");
+    await expect(maca).toBeVisible();
+    await page.mouse.move(700, 500);
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.wheel(0, 80); // pouco: a maçã continua na tela
+      await page.waitForTimeout(16);
+    }
+    await expect.poll(async () => Math.abs(Number(await maca.getAttribute("data-angulo")))).toBeGreaterThan(1);
+    await expect.poll(async () => Math.abs(Number(await maca.getAttribute("data-angulo"))), { timeout: 8000 }).toBeLessThan(0.2);
+  });
+
+  test("abelhas voam também dentro da seção Festas, atrás do conteúdo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    const camada = page.locator("#festas [data-abelhas-festa]");
+    await expect(camada).toHaveAttribute("aria-hidden", "true");
+    expect(await camada.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    await expect
+      .poll(() => camada.locator(".abelha-voo").evaluateAll((els) => els.filter((e) => e.getAnimations().length).length))
+      .toBeGreaterThanOrEqual(3);
+  });
+
+  test("com movimento reduzido a maçã do varal não balança", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(400);
+    await expect(page.locator("[data-maca-pendurada]")).not.toHaveAttribute("data-angulo", /.*/);
+    await expect(page.locator("#festas [data-abelhas-festa]")).toBeHidden();
   });
 
   test("a caixinha da Manu abre conforme a página rola por Como encomendar (e fecha ao voltar)", async ({ page }) => {

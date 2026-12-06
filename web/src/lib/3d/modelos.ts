@@ -13,7 +13,7 @@ export type DoceDeFoto = Transform & { virar: (angulo: number) => void; plana: b
 
 // fotos (e relevos) gerados por scripts/recortar-doce.py a partir de fotos/3d/<doce>.webp|png;
 // proporcao = largura / altura do recorte. Sem relevo: foto plana, de frente para a câmera.
-type DoceFotografado = "brigadeiro" | "beijinho" | "amendoim" | "morango-do-amor" | "pote" | "caixas" | "maca";
+type DoceFotografado = Doce3D;
 const FOTOS: Record<DoceFotografado, { proporcao: number; relevo: boolean }> = {
   brigadeiro: { proporcao: 604 / 585, relevo: true },
   beijinho: { proporcao: 607 / 596, relevo: true },
@@ -21,7 +21,6 @@ const FOTOS: Record<DoceFotografado, { proporcao: number; relevo: boolean }> = {
   "morango-do-amor": { proporcao: 768 / 754, relevo: false },
   pote: { proporcao: 768 / 613, relevo: false },
   caixas: { proporcao: 670 / 611, relevo: false },
-  maca: { proporcao: 413 / 660, relevo: false }, // maçã do amor de Festas
 };
 
 /** A câmera do palco olha um pouco de cima: este ângulo deixa a placa de frente para ela (sem deformar). */

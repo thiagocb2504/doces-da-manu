@@ -34,6 +34,7 @@ export function NossosDoces() {
                 cena="doce-da-vez"
                 opcoes={{ cartoes: "#doces .scroll-stack-card" }}
                 data-doce-da-vez
+                data-pouso="0.5 0.2"
                 className="size-24 sm:size-28 xl:size-56"
               />
             </div>

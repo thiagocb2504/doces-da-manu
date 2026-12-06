@@ -6,10 +6,10 @@ import {
   cartaoDaVez,
   type Doce3D,
 } from "../doces3d";
-import { doce, doceDeFoto, type DoceDeFoto } from "./modelos";
+import { doce, type DoceDeFoto } from "./modelos";
 import { criarPalco, type Quadro } from "./palco";
 
-export type NomeCena = "doce-da-vez" | "maca";
+export type NomeCena = "doce-da-vez";
 export type OpcoesCena = { cartoes?: string };
 
 const GIRO_OCIOSO = 0.35; // rad/s
@@ -121,20 +121,6 @@ function cenaDoceDaVez(caixa: HTMLElement, opcoes: OpcoesCena) {
   return palco.destruir;
 }
 
-/** Maçã do amor de Festas: a foto da Manu, plana e de frente (sem deformar), flutuando de leve. */
-function cenaMaca(caixa: HTMLElement) {
-  // a foto é alta (palito): um pouco mais baixa no quadro para caber inteira, com a sombra no pé
-  const escala = 0.95;
-  const base = -0.2;
-  const palco = criarPalco(caixa, { sombra: { y: -0.72 * escala + base, tamanho: 2.8, forca: 0.35 } });
-  const grupo = doceDeFoto(palco.gl, "maca");
-  grupo.scale.set(escala, escala, escala);
-  grupo.setParent(palco.cena);
-  palco.aoDesenhar((q) => posarFoto(grupo, q, 0, caixa, base));
-  return palco.destruir;
-}
-
 export const CENAS: Record<NomeCena, (caixa: HTMLElement, opcoes: OpcoesCena) => () => void> = {
   "doce-da-vez": cenaDoceDaVez,
-  maca: cenaMaca,
 };
