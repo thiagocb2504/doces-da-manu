@@ -793,14 +793,13 @@ test.describe("peças 3D dos doces", () => {
   const pronta = (page: import("@playwright/test").Page, sel: string) =>
     expect(page.locator(sel)).toHaveAttribute("data-pronto", "1", { timeout: 10000 });
 
-  test("toda peça 3D é enfeite: escondida dos leitores de tela e sem pegar cliques (menos a de girar)", async ({ page }) => {
+  test("toda peça 3D é enfeite: escondida dos leitores de tela e sem pegar cliques", async ({ page }) => {
     await page.goto("/");
     const pecas = page.locator("[data-peca3d]");
-    expect(await pecas.count()).toBeGreaterThanOrEqual(5);
+    expect(await pecas.count()).toBeGreaterThanOrEqual(3);
     for (const p of await pecas.all()) {
       await expect(p).toHaveAttribute("aria-hidden", "true");
-      if ((await p.getAttribute("data-peca3d")) !== "brigadeiro-arrastavel")
-        expect(await p.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+      expect(await p.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
     }
   });
 
@@ -832,76 +831,90 @@ test.describe("peças 3D dos doces", () => {
     await expect(doce).toHaveAttribute("data-doce", "morango-do-amor");
   });
 
-  test("a maçã do amor 3D aparece em Festas", async ({ page }) => {
-    await page.goto("/");
-    await page.locator('#festas [data-peca3d="maca"]:visible').scrollIntoViewIfNeeded();
-    await pronta(page, '#festas [data-peca3d="maca"]:visible');
-    await expect(page.locator('#festas [data-peca3d="maca"]:visible canvas')).toBeVisible();
-  });
-
-  test("a caixa de doces abre conforme a página rola por Como encomendar", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    const caixa = page.locator('#como-encomendar [data-peca3d="caixa"]');
-    await page.evaluate(() => {
-      const el = document.querySelector('#como-encomendar [data-peca3d="caixa"]')!;
-      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight + 20);
+  test("a maçã do amor de Festas é a foto da Manu, plana (sem deformar)", async ({ page }) => {
+    const carregadas: string[] = [];
+    page.on("response", (r) => {
+      if (r.ok() && r.url().includes("/img/3d/")) carregadas.push(r.url().split("/img/3d/")[1]);
     });
-    await pronta(page, '#como-encomendar [data-peca3d="caixa"]');
-    await page.waitForTimeout(400);
-    const fechada = Number(await caixa.getAttribute("data-tampa"));
-    await page.evaluate(() => {
-      const el = document.querySelector('#como-encomendar [data-peca3d="caixa"]')!;
-      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3);
-    });
-    await expect.poll(async () => Number(await caixa.getAttribute("data-tampa"))).toBeGreaterThan(fechada + 0.8);
-  });
-
-  test("o brigadeiro do Final gira quando arrastado e não trava a rolagem no celular", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const sel = '#final [data-peca3d="brigadeiro-arrastavel"]';
+    const sel = '#festas [data-peca3d="maca"]:visible';
     await page.locator(sel).scrollIntoViewIfNeeded();
     await pronta(page, sel);
-    expect(await page.locator(sel).evaluate((e) => getComputedStyle(e).touchAction)).toBe("pan-y");
-    const giro = async () => Number(await page.locator(sel).getAttribute("data-giro"));
-    const antes = await giro();
-    const b = (await page.locator(sel).boundingBox())!;
-    await page.mouse.move(b.x + b.width * 0.2, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(b.x + b.width * 0.9, b.y + b.height / 2, { steps: 8 });
-    await page.mouse.up();
-    await page.waitForTimeout(150);
-    expect(Math.abs((await giro()) - antes)).toBeGreaterThan(1);
+    await expect(page.locator(`${sel} canvas`)).toBeVisible();
+    await expect(page.locator(sel)).toHaveAttribute("data-foto", "1");
+    await expect.poll(() => carregadas).toContain("maca.webp");
+    expect(carregadas).not.toContain("maca-relevo.png");
   });
 
-  test("granulado cai atrás do conteúdo de Quem faz", async ({ page }) => {
+  test("a caixinha da Manu abre conforme a página rola por Como encomendar (e fecha ao voltar)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const sel = '#quem-faz [data-peca3d="granulado"]';
-    await page.locator("#quem-faz").scrollIntoViewIfNeeded();
-    await pronta(page, sel);
-    const queda = async () => Number(await page.locator(sel).getAttribute("data-queda"));
-    const a = await queda();
-    await page.waitForTimeout(600);
-    expect(await queda()).not.toBe(a);
-    // fica atrás: o texto continua clicável/selecionável por cima
-    const noTopo = await page.evaluate(() => {
-      const p = document.querySelector("#quem-faz p")!.getBoundingClientRect();
-      const el = document.elementFromPoint(p.left + 5, p.top + p.height / 2);
-      return !!el?.closest("p");
-    });
-    expect(noTopo).toBe(true);
+    const caixa = page.locator("#como-encomendar [data-caixa-abrindo]");
+    await expect(page.locator("#como-encomendar video")).toHaveCount(0);
+    const rolarAte = (fracao: number) =>
+      page.evaluate((f) => {
+        const el = document.querySelector("#como-encomendar [data-caixa-abrindo]")!;
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - window.innerHeight * f);
+      }, fracao);
+    const quadro = async () => Number(await caixa.getAttribute("data-quadro"));
+    await rolarAte(0.95); // entrando por baixo: fechada
+    await expect.poll(quadro).toBe(0);
+    await rolarAte(0.2); // subiu bastante: aberta
+    await expect.poll(quadro, { timeout: 10000 }).toBe(39);
+    await rolarAte(0.95);
+    await expect.poll(quadro).toBe(0);
+    // sem piscar: os quadros vão para um canvas (a foto do HTML nunca troca de arquivo nem volta a aparecer)
+    await expect(caixa.locator("canvas")).toBeVisible();
+    await expect(caixa.locator("img")).toBeHidden();
+    await expect(caixa.locator("img")).toHaveAttribute("src", "/img/caixa/caixa-00.webp");
   });
 
-  test("com movimento reduzido, o granulado fica parado", async ({ page }) => {
+  test("com movimento reduzido a caixinha já aparece aberta", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const sel = '#quem-faz [data-peca3d="granulado"]';
-    await page.locator("#quem-faz").scrollIntoViewIfNeeded();
-    await pronta(page, sel);
-    const a = await page.locator(sel).getAttribute("data-queda");
-    await page.waitForTimeout(600);
-    expect(await page.locator(sel).getAttribute("data-queda")).toBe(a);
+    const caixa = page.locator("#como-encomendar [data-caixa-abrindo]");
+    await caixa.scrollIntoViewIfNeeded();
+    await expect(caixa).toHaveAttribute("data-quadro", "39");
+    await expect(caixa.locator("canvas")).toBeVisible();
+  });
+
+  test("o Final não tem doce 3D", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#final [data-peca3d]")).toHaveCount(0);
+  });
+
+  test("os seis doces dos cartões são as fotos da Manu (os três primeiros em relevo)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const carregadas: string[] = [];
+    page.on("response", (r) => {
+      if (r.ok() && r.url().includes("/img/3d/")) carregadas.push(r.url().split("/img/3d/")[1]);
+    });
+    await page.goto("/");
+    const doce = page.locator("#doces [data-doce-da-vez]");
+    const ate = async (i: number) => {
+      await page.evaluate((n) => {
+        const c = document.querySelectorAll("#doces .scroll-stack-card")[n] as HTMLElement;
+        window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 140);
+      }, i);
+      await page.waitForTimeout(500);
+    };
+    await ate(0);
+    await pronta(page, "#doces [data-doce-da-vez]");
+    const doces = ["brigadeiro", "beijinho", "amendoim", "morango-do-amor", "pote", "caixas"];
+    for (const [i, nome] of doces.entries()) {
+      await ate(i);
+      await expect(doce).toHaveAttribute("data-doce", nome);
+      await expect(doce).toHaveAttribute("data-foto", "1");
+      const arquivos = i < 3 ? [`${nome}.webp`, `${nome}-relevo.png`] : [`${nome}.webp`];
+      await expect.poll(() => carregadas).toEqual(expect.arrayContaining(arquivos));
+    }
+    // as fotos planas não carregam relevo (aparecem como são, sem deformar)
+    expect(carregadas.filter((a) => /^(morango-do-amor|pote|caixas)-relevo/.test(a))).toEqual([]);
+  });
+
+  test("Quem faz não tem granulado caindo", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#quem-faz [data-peca3d]")).toHaveCount(0);
   });
 
   test("nunca há muitos desenhos 3D vivos ao mesmo tempo", async ({ page }) => {

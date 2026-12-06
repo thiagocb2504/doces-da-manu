@@ -1,13 +1,15 @@
 // Cenas das peças 3D do site (cada uma monta no palco e devolve a função que desmonta).
-import { Cylinder, Mesh, Program, Transform } from "ogl";
-import { aleatorio } from "../calda";
-import { ABERTURA_TAMPA, DOCES_3D, anguloTampa, cartaoDaVez, type Doce3D } from "../doces3d";
-import { LUZ_CHOCOLATE } from "../luzChocolate";
-import { rgb } from "./materiais";
-import { brigadeiro, caixa as modeloCaixa, doce, maca as modeloMaca } from "./modelos";
+import { Transform } from "ogl";
+import {
+  DOCES_3D,
+  balanco,
+  cartaoDaVez,
+  type Doce3D,
+} from "../doces3d";
+import { doce, doceDeFoto, type DoceDeFoto } from "./modelos";
 import { criarPalco, type Quadro } from "./palco";
 
-export type NomeCena = "brigadeiro-arrastavel" | "doce-da-vez" | "maca" | "caixa" | "granulado";
+export type NomeCena = "doce-da-vez" | "maca";
 export type OpcoesCena = { cartoes?: string };
 
 const GIRO_OCIOSO = 0.35; // rad/s
@@ -34,31 +36,26 @@ function posar(grupo: Transform, q: Quadro, giro: number, alturaBase = 0.1) {
   grupo.position.y = alturaBase + (q.reduzir ? 0 : Math.sin(q.tempo * 1.4) * 0.035);
 }
 
-function marcarGiro(caixa: HTMLElement, giro: number) {
-  const texto = giro.toFixed(2);
-  if (caixa.dataset.giro !== texto) caixa.dataset.giro = texto;
-}
-
-function cenaBrigadeiroArrastavel(caixa: HTMLElement) {
-  const palco = criarPalco(caixa, { sombra: { ...SOMBRA_DOCE, forca: 0.55, cor: 0x1c0f08 }, arrastar: true });
-  const grupo = brigadeiro(palco.gl);
-  grupo.setParent(palco.cena);
-  palco.aoDesenhar((q) => {
-    const giro = (q.reduzir ? GIRO_PARADO : q.tempo * 0.25) + q.arrasto;
-    posar(grupo, q, giro);
-    marcarGiro(caixa, giro);
-  });
-  return palco.destruir;
+/**
+ * Pose do doce de foto: vira pouco (balanço curto: virar muito a foto deforma a forminha), acompanha o
+ * mouse só de leve e flutua. Nunca tomba para o lado: o doce fica sempre em pé.
+ */
+function posarFoto(grupo: DoceDeFoto, q: Quadro, virada: number, caixa: HTMLElement, alturaBase = 0) {
+  grupo.virar(virada + q.mouseX * 0.06);
+  // foto plana: nada de girar (giraria a foto, deformando); só flutua
+  grupo.rotation.set(grupo.plana ? 0 : q.mouseY * 0.05, 0, 0);
+  grupo.position.y = alturaBase + (q.reduzir ? 0 : Math.sin(q.tempo * 1.4) * 0.035);
+  caixa.dataset.foto = "1";
 }
 
 /** Ajuste de tamanho e altura de cada doce no palco (a maçã tem palito, a caixa é larga). */
 const AJUSTE: Record<Doce3D, { escala: number; y: number }> = {
-  brigadeiro: { escala: 1, y: 0.1 },
-  beijinho: { escala: 0.95, y: 0.05 },
-  amendoim: { escala: 1, y: 0.1 },
-  "morango-do-amor": { escala: 0.78, y: 0.15 },
-  pote: { escala: 0.95, y: 0.0 },
-  caixas: { escala: 0.95, y: 0.05 },
+  brigadeiro: { escala: 0.86, y: -0.02 },
+  beijinho: { escala: 0.86, y: -0.02 },
+  amendoim: { escala: 0.86, y: -0.02 },
+  "morango-do-amor": { escala: 0.8, y: -0.02 }, // as folhas sobem: um pouco menor para não encostar no alto
+  pote: { escala: 0.86, y: -0.02 },
+  caixas: { escala: 0.86, y: -0.02 },
 };
 
 function cenaDoceDaVez(caixa: HTMLElement, opcoes: OpcoesCena) {
@@ -110,156 +107,34 @@ function cenaDoceDaVez(caixa: HTMLElement, opcoes: OpcoesCena) {
     suporte.scale.set(escala, escala, escala);
     extraGiro *= Math.exp(-q.dt * 4);
     const giro = q.reduzir ? GIRO_PARADO : q.tempo * GIRO_OCIOSO + rolar(q) * 0.4 + extraGiro;
-    posar(suporte, q, giro, AJUSTE[atual].y);
+    const foto = (modelo.children[0] as DoceDeFoto | undefined)?.virar ? (modelo.children[0] as DoceDeFoto) : null;
+    if (foto) {
+      // foto em relevo: em vez de dar a volta, balança devagar de um lado para o outro
+      posarFoto(foto, q, q.reduzir ? 0 : balanco(giro), caixa);
+      suporte.rotation.set(0, 0, 0);
+      suporte.position.y = AJUSTE[atual].y;
+    } else {
+      delete caixa.dataset.foto;
+      posar(suporte, q, giro, AJUSTE[atual].y);
+    }
   });
   return palco.destruir;
 }
 
+/** Maçã do amor de Festas: a foto da Manu, plana e de frente (sem deformar), flutuando de leve. */
 function cenaMaca(caixa: HTMLElement) {
-  const palco = criarPalco(caixa, {
-    camera: { posicao: [0, 1.0, 5.6], alvo: [0, 0.2, 0] },
-    sombra: { y: -1.12, tamanho: 2.8, forca: 0.35 },
-  });
-  const grupo = modeloMaca(palco.gl);
+  // a foto é alta (palito): um pouco mais baixa no quadro para caber inteira, com a sombra no pé
+  const escala = 0.95;
+  const base = -0.2;
+  const palco = criarPalco(caixa, { sombra: { y: -0.72 * escala + base, tamanho: 2.8, forca: 0.35 } });
+  const grupo = doceDeFoto(palco.gl, "maca");
+  grupo.scale.set(escala, escala, escala);
   grupo.setParent(palco.cena);
-  const rolar = giroDaRolagem();
-  palco.aoDesenhar((q) => {
-    const giro = q.reduzir ? GIRO_PARADO : q.tempo * 0.3 + rolar(q) * 0.6;
-    posar(grupo, q, giro, 0);
-    marcarGiro(caixa, giro);
-  });
-  return palco.destruir;
-}
-
-function cenaCaixa(caixa: HTMLElement) {
-  const palco = criarPalco(caixa, {
-    camera: { fov: 32, posicao: [0, 2.3, 4.8], alvo: [0, -0.05, 0] },
-    sombra: { y: -0.34, tamanho: 4.2, forca: 0.35 },
-  });
-  const { grupo, tampa } = modeloCaixa(palco.gl);
-  grupo.setParent(palco.cena);
-  palco.aoDesenhar((q) => {
-    const angulo = q.reduzir ? ABERTURA_TAMPA : anguloTampa(q.rolagem);
-    tampa.rotation.x = -angulo;
-    grupo.rotation.y = -0.42 + q.mouseX * 0.12 + (q.reduzir ? 0 : Math.sin(q.tempo * 0.6) * 0.05);
-    grupo.rotation.x = q.mouseY * 0.06;
-    const texto = angulo.toFixed(2);
-    if (caixa.dataset.tampa !== texto) caixa.dataset.tampa = texto;
-  });
-  return palco.destruir;
-}
-
-// granulado caindo: muitos granulados (instâncias) caindo e girando; a posição é toda calculada no
-// shader a partir do tempo, então a CPU não faz nada por quadro
-const VERT_GRANULADO = /* glsl */ `
-attribute vec3 position;
-attribute vec3 normal;
-attribute vec3 aBase;   // x (-0,5..0,5 da largura), y (0..1 da altura), z (profundidade)
-attribute vec3 aEixo;
-attribute vec3 aVel;    // queda, giro, tom
-uniform mat4 modelViewMatrix;
-uniform mat4 projectionMatrix;
-uniform mat3 normalMatrix;
-uniform float uTempo;
-uniform float uDesloc;
-uniform vec2 uMundo;    // largura e altura visíveis no plano z = 0
-varying vec3 vNormal;
-varying vec3 vPos;
-varying float vTom;
-varying float vLonge;
-vec4 quat(vec3 eixo, float a) { return vec4(normalize(eixo) * sin(a * 0.5), cos(a * 0.5)); }
-vec3 girar(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
-void main() {
-  float z = aBase.z;
-  float alcance = 1.0 + (-z) * 0.18;              // mais longe, a tela "pega" mais mundo
-  float altura = uMundo.y * alcance + 0.6;
-  float y = mod(aBase.y * altura - uTempo * aVel.x - uDesloc * (0.6 + aVel.x), altura) - altura * 0.5;
-  vec3 centro = vec3(aBase.x * uMundo.x * alcance, -y, z);
-  vec4 q = quat(aEixo, uTempo * aVel.y + aVel.z * 6.28);
-  vNormal = normalize(normalMatrix * girar(normal, q));
-  vec4 mv = modelViewMatrix * vec4(girar(position, q) + centro, 1.0);
-  vPos = mv.xyz;
-  vTom = aVel.z;
-  vLonge = clamp((-z) / 3.0, 0.0, 1.0);
-  gl_Position = projectionMatrix * mv;
-}`;
-
-const FRAG_GRANULADO = /* glsl */ `
-precision highp float;
-varying vec3 vNormal;
-varying vec3 vPos;
-varying float vTom;
-varying float vLonge;
-uniform vec3 uFundo;
-${LUZ_CHOCOLATE}
-void main() {
-  vec3 base = vTom > 0.84 ? vec3(0.976, 0.773, 0.153) : mix(vec3(0.14, 0.075, 0.043), vec3(0.42, 0.25, 0.14), vTom / 0.84);
-  vec3 c = iluminar(base, normalize(vNormal), normalize(-vPos), 0.35, 36.0);
-  // longe some no fundo (profundidade)
-  gl_FragColor = vec4(mix(c, uFundo, vLonge * 0.65), 0.9 - vLonge * 0.6);
-}`;
-
-function cenaGranulado(caixa: HTMLElement) {
-  const palco = criarPalco(caixa, { camera: { fov: 40, posicao: [0, 0, 6], alvo: [0, 0, 0] }, dprMax: 1.5 });
-  // pouco e pequeno: textura de fundo, não chuva
-  const qtd = window.innerWidth < 640 ? 26 : 55;
-  const sorteio = aleatorio(91);
-  const base = new Float32Array(qtd * 3);
-  const eixo = new Float32Array(qtd * 3);
-  const vel = new Float32Array(qtd * 3);
-  for (let i = 0; i < qtd; i++) {
-    base.set([sorteio() - 0.5, sorteio(), -3 + sorteio() * 4], i * 3);
-    eixo.set([sorteio() - 0.5, sorteio() - 0.5, sorteio() - 0.5 + 0.01], i * 3);
-    vel.set([0.08 + sorteio() * 0.14, 0.3 + sorteio() * 0.9, sorteio()], i * 3);
-  }
-  const program = new Program(palco.gl, {
-    vertex: VERT_GRANULADO,
-    fragment: FRAG_GRANULADO,
-    transparent: true,
-    uniforms: {
-      uTempo: { value: 0 },
-      uDesloc: { value: 0 },
-      uMundo: { value: [8, 4.4] },
-      uFundo: { value: rgb(0xf6f6f6) },
-    },
-  });
-  new Mesh(palco.gl, {
-    geometry: new Cylinder(palco.gl, {
-      radiusTop: 0.013,
-      radiusBottom: 0.013,
-      height: 0.075,
-      radialSegments: 6,
-      attributes: {
-        aBase: { instanced: 1, size: 3, data: base },
-        aEixo: { instanced: 1, size: 3, data: eixo },
-        aVel: { instanced: 1, size: 3, data: vel },
-      },
-    }),
-    program,
-    frustumCulled: false,
-  }).setParent(palco.cena);
-
-  let desloc = 0;
-  let ultimoY = window.scrollY;
-  palco.aoDesenhar((q) => {
-    const altura = 2 * 6 * Math.tan((40 * Math.PI) / 360);
-    program.uniforms.uMundo.value = [altura * palco.camera.aspect, altura];
-    // a rolagem empurra os granulados (como se a página passasse por eles)
-    const y = window.scrollY;
-    if (!q.reduzir) desloc += (y - ultimoY) * 0.003;
-    ultimoY = y;
-    program.uniforms.uTempo.value = q.reduzir ? 0 : q.tempo;
-    program.uniforms.uDesloc.value = desloc;
-    const texto = (q.tempo + desloc).toFixed(2);
-    if (caixa.dataset.queda !== texto) caixa.dataset.queda = texto;
-  });
+  palco.aoDesenhar((q) => posarFoto(grupo, q, 0, caixa, base));
   return palco.destruir;
 }
 
 export const CENAS: Record<NomeCena, (caixa: HTMLElement, opcoes: OpcoesCena) => () => void> = {
-  "brigadeiro-arrastavel": cenaBrigadeiroArrastavel,
   "doce-da-vez": cenaDoceDaVez,
   maca: cenaMaca,
-  caixa: cenaCaixa,
-  granulado: cenaGranulado,
 };

@@ -18,12 +18,11 @@ const LONGE = "700px 0px";
 /**
  * Peça 3D (enfeite, escondida dos leitores de tela). A cena e a biblioteca WebGL só baixam quando a peça
  * chega perto da tela, e a peça desmonta quando fica longe: nunca há muitos desenhos 3D ao mesmo tempo.
- * Só a peça de girar com o dedo recebe toques (e deixa a rolagem vertical com o navegador).
+ * Nenhuma peça recebe toques ou cliques.
  */
 export function Peca3D({ cena, opcoes = {}, reserva, className = "", ...resto }: Props) {
   const caixa = useRef<HTMLDivElement>(null);
   const [semWebgl, setSemWebgl] = useState(false);
-  const arrastavel = cena === "brigadeiro-arrastavel";
   const cartoes = opcoes.cartoes;
 
   useEffect(() => {
@@ -104,7 +103,7 @@ export function Peca3D({ cena, opcoes = {}, reserva, className = "", ...resto }:
       ref={caixa}
       data-peca3d={cena}
       aria-hidden="true"
-      className={`${arrastavel ? "touch-pan-y" : "pointer-events-none"} ${className}`}
+      className={`pointer-events-none ${className}`}
       {...resto}
     >
       {semWebgl && reserva && <Imagem nome={reserva} alt="" sizes="16rem" className="size-full rounded-full object-cover" />}

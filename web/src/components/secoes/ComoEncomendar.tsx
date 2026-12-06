@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
+import { CaixaAbrindo } from "@/components/CaixaAbrindo";
 import { Imagem } from "@/components/Imagem";
 import { Inclina } from "@/components/Inclina";
 import { Profundidade } from "@/components/Profundidade";
-import { Peca3D } from "@/components/Peca3D";
 import { Titulo } from "@/components/Titulo";
 import { PASSOS, TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
@@ -74,8 +74,8 @@ export function ComoEncomendar() {
           </motion.ol>
 
           <p className="mt-10 font-medium text-chocolate">{TEXTOS.comoEncomendar.regiao}</p>
-          {/* caixa de doces 3D: a tampa abre conforme a página rola */}
-          <Peca3D cena="caixa" reserva="foto-18" className="mt-6 aspect-[4/3] w-full max-w-sm" />
+          {/* a caixinha da Manu: a tampa abre conforme a página rola */}
+          <CaixaAbrindo className="mt-6 w-full max-w-md" />
         </div>
 
         <Profundidade lado="direita" className="lg:col-span-5 lg:col-start-8">

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # relatório temporário dos testes (rtk)
 /.vitest/
+
+# cache do Python (scripts/)
+__pycache__/

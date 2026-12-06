@@ -2,16 +2,13 @@ import { Imagem } from "@/components/Imagem";
 import { Inclina } from "@/components/Inclina";
 import { Profundidade } from "@/components/Profundidade";
 import { Revela } from "@/components/Revela";
-import { Peca3D } from "@/components/Peca3D";
 import { Titulo } from "@/components/Titulo";
 import { HISTORIA, TEXTOS } from "@/lib/conteudo";
 import { motionTokens } from "@/lib/movimento";
 
 export function QuemFaz() {
   return (
-    <section id="quem-faz" className="relative isolate py-28 lg:py-36">
-      {/* granulado caindo atrás do conteúdo */}
-      <Peca3D cena="granulado" className="absolute inset-0 -z-10" />
+    <section id="quem-faz" className="py-28 lg:py-36">
       <div className="wrap grid items-start gap-12 lg:grid-cols-12 lg:gap-x-8">
         <Revela de="esquerda" className="order-2 lg:order-1 lg:col-span-5">
           <Profundidade lado="esquerda">

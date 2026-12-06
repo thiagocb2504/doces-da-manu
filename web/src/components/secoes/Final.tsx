@@ -6,7 +6,6 @@ import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { Inclina } from "@/components/Inclina";
 import { Profundidade } from "@/components/Profundidade";
-import { Peca3D } from "@/components/Peca3D";
 import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
 import { TEXTOS } from "@/lib/conteudo";
@@ -101,8 +100,6 @@ export function Final({ ano }: { ano: number }) {
                 <span>{TEXTOS.final.instagram}</span>
               </a>
             </motion.div>
-            {/* brigadeiro para girar com o dedo ou o mouse */}
-            <Peca3D cena="brigadeiro-arrastavel" reserva="foto-13" className="size-28 sm:size-32" />
           </div>
         </div>
 
