@@ -325,6 +325,212 @@
   }
 }
 
+/* Presente da primeira visita: tampa branca com girassóis, fita de cetim amarela cruzada e a logo no
+   meio. Tempos: o selo respira e sobe sumindo (0,5–1,5 s); as abas abrem devagar (1,3–3,2 s), com luz
+   pela fresta; tudo some em 3,3 s. */
+.presente {
+  --abre: 1.3s;
+  --abrindo: 1.9s;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  perspective: 1600px;
+  animation: presente-some 0s linear 3.3s forwards;
+}
+.ja-abriu .presente {
+  display: none;
+}
+.presente-aba {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  /* cetim amarelo: faixa horizontal no meio da altura; a vertical fica na emenda (metade em cada aba) */
+  --cetim: linear-gradient(180deg, #c98f12, #efc23a 22%, #fbe07a 42%, #fff6c4 50%, #f6d55c 60%, #e3ae2a 82%, #b98110);
+  background:
+    var(--cetim) 0 calc(50% - 1.75rem) / 100% 3.5rem no-repeat,
+    radial-gradient(ellipse at 50% 45%, #ffffff, #f7f5f0 65%, #ebe6dc);
+  box-shadow: inset 0 0 80px rgb(86 61 44 / 0.12);
+  animation-duration: var(--abrindo);
+  animation-delay: var(--abre);
+  animation-timing-function: cubic-bezier(0.65, 0, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+.presente-aba-esquerda {
+  left: 0;
+  transform-origin: left center;
+  animation-name: presente-abre-esquerda;
+}
+.presente-aba-direita {
+  right: 0;
+  transform-origin: right center;
+  animation-name: presente-abre-direita;
+}
+/* a metade da fita vertical, colada na emenda */
+.presente-aba::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.75rem;
+  background: linear-gradient(90deg, #c98f12, #efc23a 25%, #fbe07a 50%, #fff6c4 62%, #f6d55c 80%, #d9a21c);
+}
+.presente-aba-esquerda::after {
+  right: 0;
+}
+.presente-aba-direita::after {
+  left: 0;
+  transform: scaleX(-1);
+}
+/* a aba escurece de leve conforme gira (sai da luz) */
+.presente-sombra {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: presente-sombra var(--abrindo) cubic-bezier(0.65, 0, 0.3, 1) var(--abre) forwards;
+}
+.presente-aba-esquerda .presente-sombra {
+  background: linear-gradient(90deg, rgb(86 61 44 / 0.05), rgb(86 61 44 / 0.4));
+}
+.presente-aba-direita .presente-sombra {
+  background: linear-gradient(270deg, rgb(86 61 44 / 0.05), rgb(86 61 44 / 0.4));
+}
+.presente-girassol {
+  position: absolute;
+  height: auto;
+  translate: -50% -50%;
+  filter: drop-shadow(0 8px 10px rgb(86 61 44 / 0.22));
+  /* giram um tiquinho e crescem quando a tampa abre: dá vida */
+  animation: presente-girassol var(--abrindo) cubic-bezier(0.45, 0, 0.3, 1) var(--abre) forwards;
+}
+/* abelhinhas: pairam batendo as asas e saem voando (cada uma para o seu lado) quando a tampa abre */
+.presente-abelha {
+  position: absolute;
+  translate: -50% -50%;
+  animation: presente-abelha-voa 1.2s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+.presente-abelha-paira {
+  animation: presente-abelha-paira 0.9s ease-in-out infinite alternate;
+}
+.presente-abelha img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgb(86 61 44 / 0.25));
+  animation: bater-asas 0.12s ease-in-out infinite alternate;
+}
+@keyframes presente-abelha-paira {
+  from {
+    transform: translate(0, -3px);
+  }
+  to {
+    transform: translate(2px, 4px);
+  }
+}
+@keyframes presente-abelha-voa {
+  to {
+    translate: calc(-50% + var(--vai-x)) calc(-50% + var(--vai-y));
+    opacity: 0.4;
+  }
+}
+/* luz quente que nasce na fresta e abre junto com as abas */
+.presente-luz {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 18% 70% at 50% 50%, rgb(255 236 180 / 0.95), rgb(255 220 140 / 0.35) 55%, transparent 80%);
+  animation: presente-luz var(--abrindo) ease-out var(--abre) forwards;
+}
+.presente-selo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10rem;
+  height: 10rem;
+  margin: -5rem 0 0 -5rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 7px #f2c94c,
+    0 0 0 9px #c98f12,
+    0 18px 40px rgb(86 61 44 / 0.3);
+  animation: presente-selo 1s cubic-bezier(0.45, 0, 0.3, 1) 0.5s forwards;
+}
+.presente-selo img {
+  width: 72%;
+  height: auto;
+}
+@keyframes presente-selo {
+  30% {
+    transform: scale(1.06);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(0.9);
+  }
+}
+@keyframes presente-abre-esquerda {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotateY(-108deg);
+  }
+}
+@keyframes presente-abre-direita {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotateY(108deg);
+  }
+}
+@keyframes presente-sombra {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes presente-girassol {
+  to {
+    transform: rotate(12deg) scale(1.06);
+  }
+}
+@keyframes presente-luz {
+  15% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.6;
+    transform: scaleX(3.2);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(5);
+  }
+}
+@keyframes presente-some {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presente {
+    display: none;
+  }
+}
+
 /* bandeirinhas do varal de Festas: cada uma balança presa pela ponta de cima */
 .bandeirinha {
   transform-box: fill-box;

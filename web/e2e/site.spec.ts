@@ -1188,3 +1188,28 @@ test.describe("títulos com o mouse, polaroids e coração", () => {
     await expect(page.locator("#abertura [data-coracao]")).toHaveAttribute("data-coracao", "pronto", { timeout: 5000 });
   });
 });
+
+test.describe("presente da primeira visita", () => {
+  test("na primeira visita a tampa do presente cobre a tela e se abre sozinha, sem pegar cliques", async ({ page }) => {
+    await page.goto("/");
+    const presente = page.locator("[data-presente]");
+    await expect(presente).toHaveAttribute("aria-hidden", "true");
+    expect(await presente.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    // logo de cara está lá (a animação ainda não acabou)
+    expect(await presente.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
+    await expect.poll(() => presente.evaluate((e) => getComputedStyle(e).visibility), { timeout: 5000 }).toBe("hidden");
+  });
+
+  test("na segunda visita o presente não aparece", async ({ page }) => {
+    await page.goto("/");
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/ja-abriu/);
+    expect(await page.locator("[data-presente]").evaluate((e) => getComputedStyle(e).display)).toBe("none");
+  });
+
+  test("com movimento reduzido o presente não aparece", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    expect(await page.locator("[data-presente]").evaluate((e) => getComputedStyle(e).display)).toBe("none");
+  });
+});

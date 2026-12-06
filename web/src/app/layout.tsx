@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Figtree, Fraunces } from "next/font/google";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { PresenteDeAbertura, SCRIPT_PRESENTE } from "@/components/PresenteDeAbertura";
 import { Provedores } from "@/components/Provedores";
 import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
 import "./globals.css";
@@ -50,8 +51,19 @@ export const viewport: Viewport = { themeColor: "#563d2c" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" data-type="product" className={`${fraunces.variable} ${figtree.variable} ${caveat.variable}`}>
+    // suppressHydrationWarning: o script do presente põe a classe "ja-abriu" no <html> antes do React
+    <html
+      lang="pt-BR"
+      data-type="product"
+      className={`${fraunces.variable} ${figtree.variable} ${caveat.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PRESENTE }} />
+      </head>
       <body>
+        {/* caixa de presente que se abre na primeira visita (só CSS) */}
+        <PresenteDeAbertura />
         {/* Sem JavaScript as animações não rodam: mostra tudo o que entraria animado */}
         <noscript>
           <style>{`[data-revela],[data-enter] *{opacity:1!important;transform:none!important}`}</style>
