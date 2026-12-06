@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useEffect, useRef, useState } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
+import { CoracaoDoSlogan } from "@/components/CoracaoDoSlogan";
 import { Imagem } from "@/components/Imagem";
 import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
@@ -38,6 +39,8 @@ export function Abertura() {
   // não o alcança, então o movimento reduzido é checado aqui (só no navegador, sem divergência).
   const escala = useTransform(scrollYProgress, [0, 1], [1, reduzir ? 1 : 1.18]);
   const telaGrande = useTelaGrande();
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const abelha = useRef<HTMLImageElement>(null);
 
   return (
     <section
@@ -84,7 +87,7 @@ export function Abertura() {
 
       <div className="wrap grid flex-1 items-end pb-14 lg:grid-cols-2 lg:items-center lg:pb-24">
         <div className="text-creme lg:pr-10 lg:text-chocolate">
-          <h1 className="relative w-fit text-[3.4rem] leading-[0.92] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
+          <h1 ref={titulo} className="relative w-fit text-[3.4rem] leading-[0.92] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
             {/* Letra em cor sólida com a calda de chocolate por cima; a calda só monta depois de a
                 página carregar (o texto aparece na hora, pelo CSS) */}
             <Titulo
@@ -93,9 +96,12 @@ export function Abertura() {
               className="entrada-titulo"
               tardio
             />
+            {/* depois de pousar, a abelha contorna "coração" desenhando um coração */}
+            <CoracaoDoSlogan titulo={titulo} abelha={abelha} />
             {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
             {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
             <img
+              ref={abelha}
               src={caminho("/img/abelha-112.webp")}
               alt=""
               aria-hidden="true"

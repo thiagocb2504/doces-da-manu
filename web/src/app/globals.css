@@ -305,6 +305,26 @@
   }
 }
 
+/* polaroid ampliada (Quem faz): abre crescendo de leve, com o fundo escurecido */
+.polaroid-ampliada::backdrop {
+  background: rgb(36 24 17 / 0.72);
+  backdrop-filter: blur(3px);
+}
+.polaroid-ampliada[open] {
+  animation: polaroid-abre 0.28s var(--ease-doce) both;
+}
+@keyframes polaroid-abre {
+  from {
+    opacity: 0;
+    transform: scale(0.92) rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-ampliada[open] {
+    animation: none;
+  }
+}
+
 /* bandeirinhas do varal de Festas: cada uma balança presa pela ponta de cima */
 .bandeirinha {
   transform-box: fill-box;

@@ -1,7 +1,8 @@
 // Títulos de chocolate (OGL / WebGL2): a letra inteira vira chocolate estufado e brilhante, com uma
 // sombra macia no fundo. A CPU mede as letras (mascaraTitulo.ts); o shader dá volume a partir da letra
 // desfocada e acende com a mesma luz do brigadeiro. Ao aparecer, a letra se enche de cima para baixo;
-// cheia, o desenho para (nada fica rodando à toa).
+// cheia, o desenho para (nada fica rodando à toa). Com o mouse perto, o chocolate afunda onde ele passa
+// e um brilho acompanha o ponteiro (desenha só enquanto o mouse mexe).
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 import { LUZ_CHOCOLATE } from "./luzChocolate";
 import { desenharMascara } from "./mascaraTitulo";
@@ -41,6 +42,8 @@ uniform vec3 uCorItalico;
 uniform vec3 uCorSombra;
 uniform float uBrilho;
 uniform float uDureza;
+uniform vec2 uMouse;      // onde está o mouse (px do aparelho, y para baixo)
+uniform float uMouseForca; // 0 = longe, 1 = em cima do título
 ${LUZ_CHOCOLATE}
 
 // a letra no ponto p (px do aparelho, y para baixo): devolve a altura do volume (px),
@@ -54,7 +57,10 @@ float forma(vec2 p, out float cob, out float tom) {
   cob = letraTex.a * enche;
   tom = 1.0 - letraTex.g;
   // volume estufado a partir da letra desfocada
-  return sqrt(clamp((texture2D(tRelevo, uv).r - 0.3) / 0.7, 0.0, 1.0)) * 0.09 * uEm * cob;
+  float altura = sqrt(clamp((texture2D(tRelevo, uv).r - 0.3) / 0.7, 0.0, 1.0)) * 0.09 * uEm * cob;
+  // chocolate mole: afunda onde o mouse passa
+  float dm = length(p - uMouse) / (0.55 * uEm);
+  return altura * (1.0 - 0.6 * uMouseForca * exp(-dm * dm));
 }
 
 void main() {
@@ -73,6 +79,9 @@ void main() {
     float dy = forma(p + vec2(0.0, 1.0), c, t) - forma(p - vec2(0.0, 1.0), c, t);
     vec3 n = normalize(vec3(-dx * 0.5, dy * 0.5, 1.0));
     vec3 cor = iluminar(mix(uCor, uCorItalico, tom), n, vec3(0.0, 0.0, 1.0), uBrilho, uDureza);
+    // brilho que segue o mouse: a luz vem dele, como numa barra de chocolate
+    vec3 luzMouse = normalize(vec3((uMouse - p) / (2.5 * uEm) * vec2(1.0, -1.0), 0.9));
+    cor += vec3(1.0, 0.95, 0.85) * 0.55 * uMouseForca * pow(max(dot(n, normalize(luzMouse + vec3(0.0, 0.0, 1.0))), 0.0), 36.0);
     // reflexo largo e macio no alto do volume (cara de chocolate derretido)
     cor += vec3(1.0, 0.96, 0.9) * 0.18 * smoothstep(0.55, 0.95, n.y * 0.6 + clamp(h / (0.09 * uEm), 0.0, 1.0) * 0.5);
     float a = cob + base.a * (1.0 - cob);
@@ -129,6 +138,8 @@ export async function criarCenaCalda(texto: HTMLElement, caixa: HTMLElement, opc
       uCorSombra: { value: cores.sombra },
       uBrilho: { value: cores.brilho },
       uDureza: { value: cores.dureza },
+      uMouse: { value: [-9999, -9999] },
+      uMouseForca: { value: 0 },
     },
   });
   const malha = new Mesh(gl, { geometry: new Triangle(gl), program });
@@ -177,18 +188,44 @@ export async function criarCenaCalda(texto: HTMLElement, caixa: HTMLElement, opc
   let anterior = 0;
   let naTela = false;
 
+  // mouse: a força sobe quando ele chega perto do título e desce quando sai (suave)
+  let forca = 0;
+  let forcaAlvo = 0;
   const passo = (agora: number) => {
     // relógio de verdade (quadros lentos não atrasam); saltos grandes, como voltar de outra aba, são cortados
-    tempo += Math.min(0.25, (agora - anterior) / 1000);
+    const dt = Math.min(0.25, (agora - anterior) / 1000);
+    tempo += dt;
     anterior = agora;
+    forca += (forcaAlvo - forca) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(forcaAlvo - forca) < 0.004) forca = forcaAlvo;
+    program.uniforms.uMouseForca.value = forca;
     desenhar();
-    quadro = tempo < ENCHER ? requestAnimationFrame(passo) : 0;
+    quadro = tempo < ENCHER || forca !== forcaAlvo ? requestAnimationFrame(passo) : 0;
   };
   const ligar = () => {
-    if (tempo >= ENCHER || quadro || !naTela || document.hidden) return;
+    if ((tempo >= ENCHER && forca === forcaAlvo) || quadro || !naTela || document.hidden) return;
     anterior = performance.now();
     quadro = requestAnimationFrame(passo);
   };
+  const aoMoverMouse = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || opcoes.reduzir || !naTela) return;
+    const r = canvas.getBoundingClientRect();
+    const em = program.uniforms.uEm.value / dpr; // px de tela
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const fora = Math.max(0, -x, x - r.width, -y, y - r.height); // distância até a caixa do título
+    forcaAlvo = Math.max(0, 1 - fora / (1.5 * em));
+    program.uniforms.uMouse.value = [x * dpr, y * dpr];
+    caixa.dataset.mouse = forcaAlvo > 0 ? "1" : "";
+    if (forcaAlvo > 0 || forca > 0) {
+      // um quadro já, para acompanhar o mouse sem esperar o laço
+      if (!quadro) {
+        anterior = performance.now();
+        quadro = requestAnimationFrame(passo);
+      }
+    }
+  };
+  window.addEventListener("pointermove", aoMoverMouse, { passive: true });
   const desligar = () => {
     cancelAnimationFrame(quadro);
     quadro = 0;
@@ -220,6 +257,7 @@ export async function criarCenaCalda(texto: HTMLElement, caixa: HTMLElement, opc
     tamanho.disconnect();
     visivel.disconnect();
     document.removeEventListener("visibilitychange", aoMudarAba);
+    window.removeEventListener("pointermove", aoMoverMouse);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     canvas.remove();
     delete caixa.dataset.pronto;

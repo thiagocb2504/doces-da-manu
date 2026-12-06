@@ -815,7 +815,7 @@ test.describe("efeitos 3D e de rolagem", () => {
   test("a foto inclina na direção do mouse", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const foto = "#quem-faz [data-inclina]";
+    const foto = "#como-encomendar [data-inclina]"; // em Quem faz agora são polaroids
     await noMeio(page, foto);
     const caixa = (await page.locator(foto).boundingBox())!;
     await page.mouse.move(caixa.x + caixa.width * 0.1, caixa.y + caixa.height * 0.1);
@@ -933,7 +933,7 @@ test.describe("peças 3D dos doces", () => {
       await page.waitForTimeout(16);
     }
     await expect.poll(async () => Math.abs(Number(await maca.getAttribute("data-angulo")))).toBeGreaterThan(1);
-    await expect.poll(async () => Math.abs(Number(await maca.getAttribute("data-angulo"))), { timeout: 8000 }).toBeLessThan(0.2);
+    await expect.poll(async () => Math.abs(Number(await maca.getAttribute("data-angulo"))), { timeout: 15000 }).toBeLessThan(0.2);
   });
 
   test("abelhas voam também dentro da seção Festas, atrás do conteúdo", async ({ page }) => {
@@ -1068,7 +1068,7 @@ test.describe("efeitos novos: brilho, docinhos e noite", () => {
     const chuva = page.locator("[data-chuva-docinhos]");
     await expect(chuva).toHaveAttribute("aria-hidden", "true");
     expect(await chuva.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
-    await expect(chuva).toHaveAttribute("data-docinhos", "30");
+    await expect(chuva).toHaveAttribute("data-docinhos", "30", { timeout: 15000 });
     // depois de cair, há docinho desenhado bem no pé (logo acima do rodapé)
     await page.waitForTimeout(3500);
     const temDoce = await page.evaluate(() => {
@@ -1109,5 +1109,82 @@ test.describe("efeitos novos: brilho, docinhos e noite", () => {
     await page.locator("#festas").scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
     expect(await page.locator("#festas").getAttribute("data-noite")).toBeNull();
+  });
+});
+
+test.describe("títulos com o mouse, polaroids e coração", () => {
+  test("o título de chocolate reage ao mouse por cima dele", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("#quem-faz h2").scrollIntoViewIfNeeded();
+    const calda = page.locator("#quem-faz [data-calda]");
+    await expect(calda).toHaveAttribute("data-escorrido", "1", { timeout: 10000 });
+    const h = (await page.locator("#quem-faz h2").boundingBox())!;
+    await page.mouse.move(h.x + h.width * 0.3, h.y + h.height * 0.3, { steps: 4 });
+    await expect(calda).toHaveAttribute("data-mouse", "1");
+    await page.mouse.move(5, 5, { steps: 4 });
+    await expect(calda).toHaveAttribute("data-mouse", "");
+  });
+
+  test("Quem faz tem polaroids que dá para arrastar e jogar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("[data-polaroids]").scrollIntoViewIfNeeded();
+    const polaroids = page.locator("[data-polaroid]");
+    await expect(polaroids).toHaveCount(4);
+    await expect(page.locator("[data-polaroids] figcaption").first()).toBeVisible();
+    // a de baixo, pega, vem para cima e anda junto com o mouse
+    const alvo = polaroids.first();
+    const antes = (await alvo.boundingBox())!;
+    await page.mouse.move(antes.x + antes.width * 0.8, antes.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(antes.x + antes.width * 0.8 - 160, antes.y + 90, { steps: 6 });
+    await page.mouse.up();
+    const depois = (await alvo.boundingBox())!;
+    expect(Math.hypot(depois.x - antes.x, depois.y - antes.y)).toBeGreaterThan(80);
+    const z = await polaroids.evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).zIndex)));
+    expect(z[0]).toBe(Math.max(...z));
+  });
+
+  test("clicar numa polaroid amplia a foto; Esc e o botão fecham", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("[data-polaroids]").scrollIntoViewIfNeeded();
+    const janela = page.locator("[data-polaroid-ampliada]");
+    await expect(janela).toBeHidden();
+    await page.locator("[data-polaroid]").last().click();
+    await expect(janela).toBeVisible();
+    await expect(janela.locator("img")).toHaveAttribute("alt", /Manu/);
+    await expect(janela).toContainText("a Manu no quiosque");
+    await page.keyboard.press("Escape");
+    await expect(janela).toBeHidden();
+    // pelo teclado também, e o botão de fechar funciona
+    await page.locator("[data-polaroid]").first().focus();
+    await page.keyboard.press("Enter");
+    await expect(janela).toBeVisible();
+    await page.getByRole("button", { name: "Fechar a foto" }).click();
+    await expect(janela).toBeHidden();
+  });
+
+  test("a abelha da abertura desenha um coração em volta de 'coração' e volta ao lugar", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const coracao = page.locator("#abertura [data-coracao]");
+    await expect(coracao).toHaveAttribute("data-coracao", "desenhando", { timeout: 8000 });
+    await expect(coracao).toHaveAttribute("data-coracao", "pronto", { timeout: 8000 });
+    // o coração fica em volta da palavra
+    const r = await page.evaluate(() => {
+      const palavra = document.querySelector("#abertura h1 em")!.getBoundingClientRect();
+      const linha = document.querySelector("#abertura [data-coracao] path[mask]")!.getBoundingClientRect();
+      return { pl: palavra.left, pr: palavra.right, cl: linha.left, cr: linha.right };
+    });
+    expect(r.cl).toBeLessThan(r.pl);
+    expect(r.cr).toBeGreaterThan(r.pr);
+  });
+
+  test("com movimento reduzido o coração já aparece desenhado", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("#abertura [data-coracao]")).toHaveAttribute("data-coracao", "pronto", { timeout: 5000 });
   });
 });

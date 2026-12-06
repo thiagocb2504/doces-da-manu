@@ -123,3 +123,35 @@ export const TEXTOS = {
   },
   flutuante: "Chamar a Manu no WhatsApp",
 } as const;
+
+/**
+ * Polaroids da seção "Quem faz" (a última fica por cima). `x`, `y`: canto da polaroid em fração da
+ * mesa; `giro`: inclinação em graus. Só a foto da Manu tem "Manu" no texto alternativo.
+ */
+export const POLAROIDS: { foto: string; alt: string; legenda: string; x: number; y: number; giro: number }[] = [
+  {
+    foto: "foto-06",
+    alt: "Barraca de doces ao pôr do sol, com girassóis e o banner Doces que aquecem o coração",
+    legenda: "a barraca no pôr do sol",
+    x: 0.36,
+    y: 0.02,
+    giro: 7,
+  },
+  {
+    foto: "foto-04",
+    alt: "Caixinhas de doces com a etiqueta da marca, prontas para a entrega",
+    legenda: "caixinhas prontas",
+    x: 0.0,
+    y: 0.34,
+    giro: -9,
+  },
+  {
+    foto: "foto-17",
+    alt: "Caixinha com brigadeiro, beijinho e amendoim sobre palha e girassol",
+    legenda: "feito com carinho",
+    x: 0.38,
+    y: 0.44,
+    giro: 6,
+  },
+  { foto: "foto-15", alt: TEXTOS.quemFaz.altFoto, legenda: "a Manu no quiosque", x: 0.12, y: 0.12, giro: -3 },
+];

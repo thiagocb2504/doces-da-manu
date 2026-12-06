@@ -1,5 +1,4 @@
-import { Imagem } from "@/components/Imagem";
-import { Inclina } from "@/components/Inclina";
+import { PolaroidsDaManu } from "@/components/PolaroidsDaManu";
 import { Profundidade } from "@/components/Profundidade";
 import { Revela } from "@/components/Revela";
 import { Titulo } from "@/components/Titulo";
@@ -12,14 +11,8 @@ export function QuemFaz() {
       <div className="wrap grid items-start gap-12 lg:grid-cols-12 lg:gap-x-8">
         <Revela de="esquerda" className="order-2 lg:order-1 lg:col-span-5">
           <Profundidade lado="esquerda">
-            <Inclina className="aspect-[4/5] max-h-[78svh] overflow-hidden rounded-[2rem] bg-superficie">
-              <Imagem
-                nome="foto-15"
-                alt={TEXTOS.quemFaz.altFoto}
-                sizes="(min-width: 1024px) 40vw, 90vw"
-                className="foto-viva size-full object-cover object-[50%_45%]"
-              />
-            </Inclina>
+            {/* fotos da Manu e da barraca como polaroids numa mesa: dá para arrastar e jogar */}
+            <PolaroidsDaManu />
           </Profundidade>
         </Revela>
 
