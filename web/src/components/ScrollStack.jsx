@@ -170,10 +170,11 @@ const ScrollStack = ({
         const turn = lean * settings.rotationAmount * (i % 2 ? -1 : 1);
         const blur = depth * settings.blurAmount;
         const dim = 1 - Math.pow(1 - dimStep, depth);
+        // --inclina-x/--inclina-y: inclinação pelo mouse (BrilhoDoCartao), somada à da pilha
         const transform =
           depth < 0.0005
-            ? ''
-            : `perspective(1200px) rotateX(${tilt.toFixed(2)}deg) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+            ? 'perspective(1200px) rotateX(var(--inclina-x, 0deg)) rotateY(var(--inclina-y, 0deg))'
+            : `perspective(1200px) rotateX(calc(${tilt.toFixed(2)}deg + var(--inclina-x, 0deg))) rotateY(var(--inclina-y, 0deg)) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         write(`transform${i}`, transform, value => {
           card.style.transform = value;
         });

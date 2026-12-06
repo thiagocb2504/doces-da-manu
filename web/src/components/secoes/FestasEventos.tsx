@@ -1,6 +1,7 @@
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
 import { CarrosselFestas } from "@/components/CarrosselFestas";
 import { Profundidade } from "@/components/Profundidade";
+import { NoiteDeSaoJoao } from "@/components/NoiteDeSaoJoao";
 import { Titulo } from "@/components/Titulo";
 import { VaralDaMaca } from "@/components/VaralDaMaca";
 import { TEXTOS } from "@/lib/conteudo";
@@ -10,6 +11,8 @@ import { MENSAGENS } from "@/lib/contato";
 export function FestasEventos() {
   return (
     <section id="festas" className="relative bg-superficie pt-60 pb-28 lg:py-36">
+      {/* anoitece conforme a página desce pela seção (atrás de tudo) */}
+      <NoiteDeSaoJoao />
       {/* varal de bandeirinhas com a maçã do amor pendurada entre o título e o texto */}
       <VaralDaMaca />
       {/* Título à esquerda, apoio numa coluna estreita alinhada ao topo do título */}

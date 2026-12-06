@@ -1041,3 +1041,73 @@ test.describe("peças 3D dos doces", () => {
     }
   });
 });
+
+test.describe("efeitos novos: brilho, docinhos e noite", () => {
+  test("o cartão de Nossos doces inclina para o mouse e ganha o reflexo", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const c = document.querySelector("#doces .scroll-stack-card") as HTMLElement;
+      window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 140);
+    });
+    const cartao = page.locator("#doces .scroll-stack-card").first();
+    const caixa = (await cartao.boundingBox())!;
+    await page.mouse.move(caixa.x + caixa.width * 0.85, caixa.y + caixa.height * 0.3, { steps: 4 });
+    await expect(cartao).toHaveAttribute("data-brilho", "1");
+    await expect
+      .poll(() => cartao.evaluate((e) => parseFloat(e.style.getPropertyValue("--inclina-y"))))
+      .toBeGreaterThan(2);
+    await page.mouse.move(5, 5);
+    await expect.poll(() => cartao.evaluate((e) => parseFloat(e.style.getPropertyValue("--inclina-y")))).toBe(0);
+  });
+
+  test("no Final, os docinhos caem e se empilham no pé da seção", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.locator("#final").scrollIntoViewIfNeeded();
+    const chuva = page.locator("[data-chuva-docinhos]");
+    await expect(chuva).toHaveAttribute("aria-hidden", "true");
+    expect(await chuva.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    await expect(chuva).toHaveAttribute("data-docinhos", "30");
+    // depois de cair, há docinho desenhado bem no pé (logo acima do rodapé)
+    await page.waitForTimeout(3500);
+    const temDoce = await page.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>("[data-chuva-docinhos]")!;
+      const secao = c.closest("section")!.getBoundingClientRect();
+      const chao = document.querySelector("#final footer")!.getBoundingClientRect().top - secao.top;
+      const dpr = c.width / secao.width;
+      const d = c.getContext("2d")!.getImageData(0, Math.round((chao - 20) * dpr), c.width, 1).data;
+      let pintados = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 200) pintados++;
+      return pintados / (d.length / 4);
+    });
+    expect(temDoce).toBeGreaterThan(0.2);
+  });
+
+  test("Festas vira noite de São João no meio da seção e amanhece na saída", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const secao = page.locator("#festas");
+    const ir = (fracao: number) =>
+      page.evaluate((f) => {
+        const r = document.querySelector("#festas")!.getBoundingClientRect();
+        const topo = r.top + window.scrollY;
+        window.scrollTo(0, topo - window.innerHeight + (window.innerHeight + r.height) * f);
+      }, fracao);
+    await ir(0.6);
+    await expect.poll(async () => Number(await secao.getAttribute("data-noite"))).toBeGreaterThan(0.9);
+    expect(await page.locator("#festas [data-lampada]").count()).toBeGreaterThanOrEqual(10);
+    await ir(0.97);
+    await expect.poll(async () => Number(await secao.getAttribute("data-noite"))).toBeLessThan(0.1);
+  });
+
+  test("com movimento reduzido: sem docinhos caindo e sem anoitecer", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.locator("#final").scrollIntoViewIfNeeded();
+    await expect(page.locator("[data-chuva-docinhos]")).toBeHidden();
+    await page.locator("#festas").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await page.locator("#festas").getAttribute("data-noite")).toBeNull();
+  });
+});

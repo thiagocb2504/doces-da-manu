@@ -1,3 +1,4 @@
+import { BrilhoDoCartao } from "@/components/BrilhoDoCartao";
 import { Imagem } from "@/components/Imagem";
 import ScrollStack, { ScrollStackItem } from "@/components/ScrollStack";
 import { Profundidade } from "@/components/Profundidade";
@@ -61,6 +62,8 @@ export function NossosDoces() {
                   className="absolute inset-0 size-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-chocolate/85 via-chocolate/15 to-transparent" />
+                {/* reflexo de papel laminado que segue o mouse (ou a inclinação do celular) */}
+                <BrilhoDoCartao />
                 {/* número no alto (no celular o botão flutuante fica no canto de baixo) */}
                 <span
                   data-contador

@@ -78,3 +78,15 @@ export function passoPendulo(p: Pendulo, dt: number): Pendulo {
   if (Math.abs(angulo) < 1e-4 && Math.abs(velocidade) < 1e-3) return { angulo: 0, velocidade: 0 };
   return { angulo, velocidade };
 }
+
+/**
+ * Quanto é noite em Festas (0..1) conforme a página passa pela seção (0 = entrando por baixo, 1 = saindo
+ * por cima): escurece no começo, fica noite no meio e amanhece na saída.
+ */
+export function noiteDaFesta(progresso: number): number {
+  const suave = (a: number, b: number, x: number) => {
+    const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  };
+  return suave(0.22, 0.45, progresso) * (1 - suave(0.74, 0.92, progresso));
+}

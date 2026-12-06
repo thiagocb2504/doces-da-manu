@@ -4,6 +4,7 @@ import { motion, useAnimation } from "motion/react";
 import { type RefObject, useEffect, useRef } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
+import { ChuvaDeDocinhos } from "@/components/ChuvaDeDocinhos";
 import { Inclina } from "@/components/Inclina";
 import { Profundidade } from "@/components/Profundidade";
 import { Titulo } from "@/components/Titulo";
@@ -67,9 +68,11 @@ export function Final({ ano }: { ano: number }) {
   return (
     <section
       id="final"
-      className="no-escuro flex min-h-svh flex-col bg-chocolate text-creme"
+      className="no-escuro relative flex min-h-svh flex-col bg-chocolate text-creme"
     >
-      <div className="wrap grid flex-1 items-center gap-12 py-28 lg:grid-cols-12 lg:gap-x-8">
+      {/* docinhos que caem e se empilham no pé da seção (atrás do conteúdo) */}
+      <ChuvaDeDocinhos />
+      <div className="wrap relative grid flex-1 items-center gap-12 py-28 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-7">
           <h2 className="titulo-secao text-[3rem] sm:text-6xl lg:text-[5.5rem]">
             <Titulo texto={TEXTOS.final.titulo} fundo="escuro" />
@@ -124,7 +127,7 @@ export function Final({ ano }: { ano: number }) {
         </Profundidade>
       </div>
 
-      <footer className="wrap">
+      <footer className="wrap relative">
         <div className="flex flex-col gap-2 border-t border-creme/15 py-6 text-sm text-caramelo-claro sm:flex-row sm:justify-between">
           <span>
             © {ano} {TEXTOS.marca}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PENDULO_MAX, bandeirinhas, empurrarPendulo, montarVaral, passoPendulo } from "./varal";
+import { PENDULO_MAX, bandeirinhas, empurrarPendulo, montarVaral, noiteDaFesta, passoPendulo } from "./varal";
 
 describe("montarVaral", () => {
   const varal = montarVaral(1400, 800);
@@ -59,5 +59,16 @@ describe("pêndulo", () => {
     const desce = passoPendulo(empurrarPendulo({ angulo: 0, velocidade: 0 }, 300), 0.05);
     const sobe = passoPendulo(empurrarPendulo({ angulo: 0, velocidade: 0 }, -300), 0.05);
     expect(Math.sign(desce.angulo)).toBe(-Math.sign(sobe.angulo));
+  });
+});
+
+describe("noiteDaFesta", () => {
+  it("dia ao entrar, noite no meio da seção e amanhece na saída", () => {
+    expect(noiteDaFesta(0)).toBe(0);
+    expect(noiteDaFesta(0.1)).toBe(0);
+    expect(noiteDaFesta(0.6)).toBe(1);
+    expect(noiteDaFesta(1)).toBe(0);
+    expect(noiteDaFesta(0.35)).toBeGreaterThan(0);
+    expect(noiteDaFesta(0.35)).toBeLessThan(1);
   });
 });

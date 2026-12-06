@@ -196,6 +196,24 @@ export function VaralDaMaca() {
                   />
                 </g>
               ))}
+              {/* lâmpadas entre as bandeirinhas: acendem uma por uma quando anoitece (--noite) */}
+              {bandeirinhas(varal, m.celular ? 44 : 56)
+                .slice(1)
+                .map((f, i, lista) => {
+                  const antes = i === 0 ? bandeirinhas(varal, m.celular ? 44 : 56)[0] : lista[i - 1];
+                  if (Math.abs(f.x - antes.x) > 90) return null; // pulou o barbante da maçã
+                  return (
+                    <circle
+                      key={`l${i}`}
+                      data-lampada
+                      className="lampada"
+                      cx={((f.x + antes.x) / 2).toFixed(1)}
+                      cy={((f.y + antes.y) / 2 + 2).toFixed(1)}
+                      r={m.celular ? 3 : 4}
+                      style={{ ["--i" as string]: ((i * 7) % lista.length) / lista.length }}
+                    />
+                  );
+                })}
             </svg>
 
             {/* a maçã pendurada no barbante, girando em torno do prego */}
